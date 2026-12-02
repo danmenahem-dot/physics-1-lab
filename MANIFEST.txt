@@ -2,7 +2,7 @@
 css/lab.css	16471
 index.html	2948
 js/book.js	20384
-js/content-calculus.js	23866
+js/content-calculus.js	31214
 js/content-kinematics.js	31742
 js/content-mathtools.js	24351
 js/content-notebook.js	29204

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const L = Lab.ltr;
+  const R = String.raw;
 
   const theory = [
     { id: 'map', title: '1. למה צריך חשבון אינפיניטסימלי בפיזיקה', blocks: [
@@ -26,6 +27,48 @@
       `בשני המקרים רואים מה קורה בפועל: שיפוע המיתר שווה לערך הרצוי <i>ועוד</i> איבר שמכיל ${L('Δt')}, והאיבר הזה נעלם בגבול. זה בדיוק מה שהסימולציה הקודמת הראתה: ההפרש בין המיתר למשיק קטן עם ${L('Δt')}.`,
       { box: 'ident', title: 'כללי הגזירה שנצטרך', body: [
         `חזקה: ${L('d(tⁿ)/dt = n·tⁿ⁻¹')} (בפרט ${L('d(t)/dt = 1')}).`, `קבוע: ${L('d(c)/dt = 0')}.`, `מכפלה בקבוע: ${L('d(c·f)/dt = c·df/dt')}.`, `סכום: ${L('d(f+g)/dt = df/dt + dg/dt')}.`] },
+      { h: 'כל כלל בשמו: משמעות, נוסחה, דוגמה, הוכחה ושימוש' },
+      { box: 'law', title: 'כלל המכפיל הקבוע וכלל הסכום', body: [
+        'משמעות: מותר לגזור איבר־איבר, וקבוע כפלי "יוצא החוצה". זה מה שמאפשר לגזור פולינום ארוך בלי פחד.',
+        { tex: R`\dfrac{d}{dt}\big[c f(t) + g(t)\big] = c\,\dfrac{df}{dt} + \dfrac{dg}{dt}` },
+        'דוגמה פשוטה: $\\dfrac{d}{dt}(5t^2 + 3t) = 10t + 3$. שימוש בפיזיקה: $v = \\dfrac{d}{dt}(x_0 + v_0 t + \\tfrac{1}{2}at^2) = v_0 + at$.',
+        { deriv: { title: 'הוכחה מההגדרה של הנגזרת (סכום)', steps: [
+          { kind: 'def', short: true, say: 'מההגדרה:', tex: R`\dfrac{d}{dt}(f+g) = \lim_{\Delta t\to 0}\dfrac{[f(t+\Delta t) + g(t+\Delta t)] - [f(t) + g(t)]}{\Delta t}` },
+          { kind: 'algebra', say: 'מסדרים מחדש: אוספים את $f$ בנפרד ואת $g$ בנפרד (סדר חיבור לא משנה).', tex: R`= \lim_{\Delta t\to 0}\left[\dfrac{f(t+\Delta t) - f(t)}{\Delta t} + \dfrac{g(t+\Delta t) - g(t)}{\Delta t}\right]`, why: { op: 'פיצלנו את השבר לשני שברים עם אותו מכנה.', rule: '$\\dfrac{A + B}{D} = \\dfrac{A}{D} + \\dfrac{B}{D}$.', example: '$\\dfrac{6 + 4}{2} = 3 + 2$.' } },
+          { kind: 'algebra', say: 'גבול של סכום הוא סכום הגבולות (כששניהם קיימים).', tex: R`= \dfrac{df}{dt} + \dfrac{dg}{dt}` },
+          { kind: 'result', short: true, tex: R`(f+g)' = f' + g'` },
+        ] } },
+      ] },
+      { box: 'law', title: 'כלל המכפלה', body: [
+        'משמעות: כשמכפלה של שני גדלים משתנים, שינוי של כל אחד תורם. למשל תנע $p = mv$ כשגם $m$ וגם $v$ משתנות (רקטה).',
+        { tex: R`\dfrac{d}{dt}\big[f g\big] = \dfrac{df}{dt}\,g + f\,\dfrac{dg}{dt}` },
+        'דוגמה פשוטה: $\\dfrac{d}{dt}(t\\cdot t^2)$. מצד אחד $(t^3)\' = 3t^2$; לפי הכלל $1\\cdot t^2 + t\\cdot 2t = 3t^2$ ✓.',
+        { deriv: { title: 'הוכחת כלל המכפלה', steps: [
+          { kind: 'def', short: true, say: 'מההגדרה:', tex: R`\dfrac{d(fg)}{dt} = \lim_{\Delta t\to 0}\dfrac{f(t+\Delta t)\,g(t+\Delta t) - f(t)\,g(t)}{\Delta t}` },
+          { kind: 'algebra', say: 'הטריק: מוסיפים ומחסירים את אותו איבר $f(t+\\Delta t)\\,g(t)$ במונה. הערך לא משתנה כי הוספנו אפס.', tex: R`= \lim\dfrac{f(t+\Delta t)\,[g(t+\Delta t) - g(t)] \;\chg{+}\; g(t)\,[f(t+\Delta t) - f(t)]}{\Delta t}`, why: { op: 'הוספנו והחסרנו $f(t+\\Delta t)g(t)$ ואחר כך הוצאנו גורם משותף מכל זוג.', rule: 'הוספת $X - X = 0$ לביטוי אינה משנה אותו.', mid: [R`f(t+\Delta t)g(t+\Delta t) - f(t+\Delta t)g(t) + f(t+\Delta t)g(t) - f(t)g(t)`], example: '$7\\cdot 5 - 3\\cdot 5 = 35 - 15$; מוסיפים ומחסירים $7\\cdot 2$ ופורסים.' } },
+          { kind: 'algebra', say: 'כש־$\\Delta t \\to 0$, $f(t+\\Delta t) \\to f(t)$ (פונקציה רציפה), והשברים הופכים לנגזרות.', tex: R`= f(t)\,\dfrac{dg}{dt} + g(t)\,\dfrac{df}{dt}` },
+          { kind: 'result', short: true, tex: R`(fg)' = f'g + fg'` },
+        ] } },
+      ] },
+      { box: 'law', title: 'כלל השרשרת', body: [
+        'משמעות: כשפונקציה בתוך פונקציה, מכפילים את קצב השינוי החיצוני בקצב השינוי הפנימי.',
+        { tex: R`\dfrac{d}{dt}\,f\big(u(t)\big) = \dfrac{df}{du}\cdot\dfrac{du}{dt}` },
+        'דוגמה פשוטה: $\\dfrac{d}{dt}(3t+1)^2$. החיצונית $u^2$ נותנת $2u$, הפנימית $u = 3t+1$ נותנת $3$.',
+        { deriv: { title: 'שימוש בפיזיקה: מקום $x = (3t+1)^2$', steps: [
+          { kind: 'general', short: true, say: 'מגדירים פנימית $u = 3t + 1$, ולכן $x = u^2$.' },
+          { kind: 'algebra', say: 'גוזרים כל חלק בנפרד ומכפילים.', tex: [R`\dfrac{dx}{du} = 2u`, R`\dfrac{du}{dt} = 3`, R`v = \dfrac{dx}{dt} = 2u\cdot 3 = 6u`], why: { op: 'כפלנו את שתי הנגזרות.', rule: 'האות $du$ "מצטמצמת" בצורה פורמלית: $\\tfrac{dx}{du}\\cdot\\tfrac{du}{dt} = \\tfrac{dx}{dt}$.', example: 'אם $x$ גדל פי $2$ לכל יחידה של $u$, ו־$u$ גדל פי $3$ לכל שנייה, אז $x$ גדל פי $6$ לשנייה.' } },
+          { kind: 'subst', say: 'מחזירים את $u$.', tex: R`v = 6\,(\sbs{3t + 1}) = 18t + 6` },
+          { kind: 'units', say: 'בדיקה: פתיחה ישירה $x = 9t^2 + 6t + 1$ נותנת $v = 18t + 6$ ✓.' },
+          { kind: 'result', short: true, tex: R`v(t) = 18t + 6` },
+        ] } },
+      ] },
+      { deriv: { title: 'גזירת פולינום איבר־איבר לפני איסוף', steps: [
+        { kind: 'def', short: true, say: 'נתון $x(t) = 2t^3 - 5t^2 + 4t + 1$ (מטרים).' },
+        { kind: 'algebra', say: 'גוזרים כל איבר בנפרד (כלל הסכום ומכפיל קבוע, וכלל החזקה לכל איבר).', tex: [R`(2t^3)' = 2\cdot 3t^2 = 6t^2`, R`(-5t^2)' = -5\cdot 2t = -10t`, R`(4t)' = 4`, R`(1)' = 0`] },
+        { kind: 'algebra', say: 'רק עכשיו אוספים.', tex: R`v(t) = 6t^2 - 10t + 4` },
+        { kind: 'algebra', say: 'שוב לתאוצה.', tex: R`a(t) = 12t - 10` },
+        { kind: 'result', short: true, tex: [R`v(t) = 6t^2 - 10t + 4`, R`a(t) = 12t - 10`] },
+      ] } },
       { box: 'ex', title: 'דוגמה', body: [`${L('x(t) = 2 + 6t − 2t²')} (m). אז ${L('v = dx/dt = 6 − 4t')}, ו־${L('a = dv/dt = −4')} m/s². זה בדיוק מה שקיבלנו קודם מהמשוואות של תאוצה קבועה: ${L('x = x₀ + v₀t + ½at²')}. כלומר המשוואות האלה הן פולינום שנגזרתו נותנת את v₀ + at.`] },
       { box: 'warn', body: [`${L('x₀')} נעלם בגזירה. שתי תנועות עם אותה מהירות בכל רגע אך נקודת התחלה שונה הן תנועות שונות, ולכן ממהירות לבדה אי אפשר לשחזר מיקום.`] },
       { sim: 'secV' },
@@ -69,6 +112,16 @@
       { h: 'פיתוח: משוואה בלי זמן' },
       { eq: ['a = dv/dt = (dv/dx)(dx/dt) = v·dv/dx', '∫ v dv = ∫ a dx', '½v² − ½v₀² = a·Δx  ⇒  v² = v₀² + 2aΔx'] },
       `שימו לב שהצעד השני דורש ש־a קבועה כדי להוציא אותה מהאינטגרל. גם כאן המשוואה מוגבלת לתאוצה קבועה.`,
+      { deriv: { title: 'אינטגרציה מלאה עם גבולות וקבועים מתנאי התחלה', steps: [
+        { kind: 'data', short: true, say: 'נתון $a(t) = 12t - 10$ (m/s²), $v(0) = 4$ m/s, $x(0) = 1$ m. מחפשים $v(t)$ ו־$x(t)$.' },
+        { kind: 'general', say: 'אינטגרל מסוים מ־$0$ עד $t$ עם משתנה אינטגרציה $\\tau$ (כדי לא לבלבל עם הגבול העליון $t$).', tex: R`v(t) = v(0) + \int_0^{t} a(\tau)\,d\tau` },
+        { kind: 'algebra', say: 'מוצאים קדומה לכל איבר: $12\\tau \\to 6\\tau^2$ ו־$-10 \\to -10\\tau$.', tex: R`\int_0^{t}(12\tau - 10)\,d\tau = \Big[\,6\tau^2 - 10\tau\,\Big]_0^{t}` },
+        { kind: 'subst', say: 'מציבים גבול עליון ותחתון: עליון פחות תחתון.', tex: R`= (6t^2 - 10t) - (\sbs{6\cdot 0^2 - 10\cdot 0}) = 6t^2 - 10t`, why: { op: 'הצבנו $\\tau = t$ ו־$\\tau = 0$.', rule: 'משפט היסוד: $\\int_a^b f = F(b) - F(a)$, כש־$F$ קדומה של $f$.', example: '$\\int_0^2 3\\tau^2 d\\tau = 2^3 - 0^3 = 8$.' } },
+        { kind: 'algebra', say: 'מוסיפים את התנאי ההתחלתי $v(0) = 4$.', tex: R`v(t) = 4 + 6t^2 - 10t` },
+        { kind: 'algebra', say: 'אותו תהליך למקום: $x(t) = x(0) + \\int_0^t v\\,d\\tau$.', tex: [R`x(t) = 1 + \int_0^{t}(6\tau^2 - 10\tau + 4)\,d\tau`, R`= 1 + \Big[\,2\tau^3 - 5\tau^2 + 4\tau\,\Big]_0^{t}`, R`= 2t^3 - 5t^2 + 4t + 1`] },
+        { kind: 'units', say: 'בדיקה: גוזרים את $x$ ומקבלים $6t^2 - 10t + 4 = v$ ✓. ב־$t = 0$: $x = 1$ ✓.' },
+        { kind: 'result', short: true, tex: [R`v(t) = 6t^2 - 10t + 4`, R`x(t) = 2t^3 - 5t^2 + 4t + 1`] },
+      ] } },
       { sim: 'intChain' },
       { box: 'warn', body: [`שתי תנועות עם אותה a(t) ואותה v₀ אך x₀ שונה הן אותה תנועה מוזזת. עם v₀ שונה הן תנועות שונות באמת. לכן תרגיל אינטגרציה חייב לכלול תנאי התחלה.`] },
     ] },
