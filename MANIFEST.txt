@@ -1,10 +1,11 @@
 .nojekyll	0
 css/lab.css	14351
-index.html	2630
+index.html	2675
 js/book.js	19697
 js/content-calculus.js	23866
 js/content-kinematics.js	27605
 js/content-notebook.js	29204
+js/content-params.js	16369
 js/content-vectors.js	38254
 js/main.js	7675
 js/physics.js	14381
