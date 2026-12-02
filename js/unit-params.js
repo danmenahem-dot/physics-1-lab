@@ -199,6 +199,6 @@
     id: 'params', title: 'תרגול עם פרמטרים', syllabus: [1, 2],
     blurb: 'משנים את x₀, v₀ ו־a אחד בכל פעם וחוזים מה ישתנה. פותרים תאוצה לא ידועה לעצירה ב־T ומוצאים עבור אילו a הגוף מחליף כיוון.',
     practice: ['שינוי פרמטר אחד וניבוי לפני השוואה', 'מציאת a כך שהגוף נעצר ברגע T, עם בדיקה בהדמיה', 'תנאי להחלפת כיוון וחציית האפס בגרף v(t)', 'בדיקת יחידות הפרמטרים'],
-    sections: [{ title: 'שינוי פרמטר אחד', render: change }, { title: 'a לעצירה ב־T', render: stopSec }, { title: 'מתי מחליף כיוון', render: revSec }],
+    sections: [{ title: 'שינוי פרמטר אחד', render: change, lab: 'kinGeneral' }, { title: 'a לעצירה ב־T', render: stopSec, lab: 'kinGeneral' }, { title: 'מתי מחליף כיוון', render: revSec, lab: 'kinGeneral' }],
   });
 })();

@@ -132,6 +132,8 @@
 
   /* ---------- ניבוי ---------- */
   function Predict(cfg) {
+    /* במעבדת הלמידה אין שאלות ניבוי כתנאי: מחזירים רכיב ריק שאינו חוסם דבר */
+    if (Lab._learn || cfg.learn) return { el: h('div', { hidden: true }), reveal() {}, chosen: null, locked: true, learnStub: true };
     let chosen = cfg.multi ? [] : null, locked = false;
     const fb = h('div', { class: 'feedback', role: 'status' });
     const isOn = v => cfg.multi ? chosen.includes(v) : chosen === v;
@@ -327,12 +329,17 @@
 
   /* ---------- שורת סליידר ---------- */
   function Slider(label, min, max, step, value, onInput, unitHtml = '') {
-    const out = h('span', { class: 'ltr sval' });
+    const num = h('input', { type: 'number', class: 'num sval-in', min, max, step, value, 'aria-label': 'ערך מדויק: ' + label.replace(/<[^>]+>/g, ''), inputmode: 'decimal' });
+    const out = h('span', { class: 'ltr sval' }, num, h('span', { class: 'sunit', html: ' ' + unitHtml }));
     const inp = h('input', { type: 'range', min, max, step, value, 'aria-label': label.replace(/<[^>]+>/g, '') });
-    const sync = () => { out.innerHTML = `${fmt(+inp.value, 3)} ${unitHtml}`; };
-    inp.addEventListener('input', () => { sync(); onInput(+inp.value); });
+    let exact = null;
+    const sync = () => { num.value = String(Math.round((exact !== null ? exact : +inp.value) * 1000) / 1000); };
+    inp.addEventListener('input', () => { exact = null; sync(); onInput(+inp.value); });
+    const commit = () => { let v = parseFloat(String(num.value).replace(',', '.')); if (!isFinite(v)) { sync(); return; } v = Math.min(+max, Math.max(+min, v)); inp.value = v; exact = v; sync(); onInput(v); };
+    num.addEventListener('change', commit);
+    num.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); });
     sync();
-    return { el: h('label', { class: 'slider' }, h('span', { html: label }), inp, out), input: inp, set(v) { inp.value = v; sync(); } };
+    return { el: h('label', { class: 'slider' }, h('span', { html: label }), inp, out), input: inp, set(v) { inp.value = v; exact = v; sync(); } };
   }
 
   /* מסך מלא להדמיה: מוסיף כפתור שמעביר את הצומת למצב מסך מלא (ו־Escape סוגר) */

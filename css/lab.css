@@ -187,3 +187,9 @@ figure.diag figcaption{font-size:.82rem;color:var(--dim);text-align:center;margi
 .why-mid{margin:4px 0}.why-ex{border-inline-start:3px solid #d97706;padding-inline-start:8px}
 .mxd.boxed .katex{font-size:1.15em}
 @media print{.dtabs,.dbar{display:none!important}.why-d{display:block}}
+/* מעטפת מעבדה: לשוניות למידה / בחן את עצמך */
+.lab-tabs{margin:2px 0 10px}.lab-tabs button{font-weight:600}.lab-tabs button[aria-selected=true]{background:#23406a;color:var(--ink);border-color:var(--cv)}
+[data-theme=light] .lab-tabs button[aria-selected=true]{background:#dbe8fb;color:#12294d}
+.lab-learn[hidden],.lab-quiz[hidden]{display:none}
+input.num.sval-in{width:5.2em;font:inherit;font-size:.85rem;text-align:center;padding:.15em .3em;direction:ltr}
+.sval .sunit{margin-inline-start:.2em}

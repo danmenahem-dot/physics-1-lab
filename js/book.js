@@ -35,7 +35,7 @@
       else if (b.table) frag.append(h('table', { class: 'tb' }, h('thead', {}, h('tr', {}, b.table.head.map(c => h('th', { html: H(c) })))), h('tbody', {}, b.table.rows.map(r => h('tr', {}, r.map(c => h('td', { html: H(c) })))))));
       else if (b.box) frag.append(h('div', { class: `box ${b.box}` }, h('div', { class: 'k' }, b.title || BOX[b.box] || ''), blocks([].concat(b.body))));
       else if (b.check) frag.append(h('div', { class: 'checkq' }, h('p', { html: H('<b>בדיקת הבנה.</b> ' + b.check.q) }), h('details', {}, h('summary', {}, 'הצגת תשובה אחרי ניסיון'), h('div', { html: H(b.check.a) }))));
-      else if (b.sim) { const mk = Lab.sims[b.sim]; frag.append(h('div', { class: 'card simslot', 'data-sim': b.sim }, mk ? mk() : h('p', { class: 'note' }, 'הדמיה לא זמינה: ' + b.sim))); }
+      else if (b.sim) { const mk = Lab.sims[b.sim]; frag.append(h('div', { class: 'card simslot', 'data-sim': b.sim }, mk ? Lab.labShell(r => r.append(mk()), Lab.simQuiz && Lab.simQuiz[b.sim]) : h('p', { class: 'note' }, 'הדמיה לא זמינה: ' + b.sim))); }
       else if (b.tex) { const a = [].concat(b.tex), t = a.length > 1 || /&/.test(a[0]) ? `\\begin{aligned}${a.join('\\\\')}\\end{aligned}` : a[0]; frag.append(h('div', { html: b.boxed ? Lab.M.boxed(t) : Lab.M.tex(t, true) })); }
       else if (b.deriv) frag.append(Lab.Derivation(b.deriv));
       else if (b.html) frag.append(h('div', { html: H(b.html) }));

@@ -169,7 +169,7 @@
     id: 'calculus', title: 'נגזרות ואינטגרלים מתוך התנועה', syllabus: [2],
     blurb: 'מכווצים מרווח זמן ורואים מיתר הופך למשיק, קוראים תאוצה משיפוע v(t), וצובעים שטח חתום שנותן העתק, גם בכיוון השלילי.',
     practice: ['שיפוע מיתר → משיק → מהירות רגעית', 'שיפוע v(t) → תאוצה', 'שטח חתום, דרך כוללת ומתי צריך x₀'],
-    sections: [{ title: 'למה?', render: why }, { title: 'מיתר ומשיק (x→v)', render: secX }, { title: 'שיפוע v→a', render: secV }, { title: 'שרשרת x→v→a', render: r => r.append(Lab.sims.diffChain()) }, { title: 'שטח → העתק', render: area },
-      { title: 'צבירת שטחים קטנים', render: r => r.append(Lab.sims.accum()) }, { title: 'סכומי רימן', render: r => r.append(Lab.sims.riemann()) }, { title: 'אינטגרציה a→v→x', render: r => r.append(Lab.sims.intChain()) }, { title: 'דוגמה ותרגיל', render: exSec }],
+    sections: [{ title: 'למה?', render: why }, { title: 'מיתר ומשיק (x→v)', render: secX, lab: 'secX' }, { title: 'שיפוע v→a', render: secV, lab: 'secV' }, { title: 'שרשרת x→v→a', render: r => r.append(Lab.sims.diffChain()), lab: 'diffChain' }, { title: 'שטח → העתק', render: area, lab: 'areaSigned' },
+      { title: 'צבירת שטחים קטנים', render: r => r.append(Lab.sims.accum()), lab: 'accum' }, { title: 'סכומי רימן', render: r => r.append(Lab.sims.riemann()), lab: 'riemann' }, { title: 'אינטגרציה a→v→x', render: r => r.append(Lab.sims.intChain()), lab: 'intChain' }, { title: 'דוגמה ותרגיל', render: exSec }],
   });
 })();

@@ -53,7 +53,8 @@
     if (cur === 'lab') {
       const sec = Math.min(Math.max(labIdx || 0, 0), u.sections.length - 1);
       app.append(h('p', { class: 'note' }, u.blurb), h('div', { class: 'tabs', role: 'tablist' }, u.sections.map((s, i) => h('button', { type: 'button', 'aria-current': i === sec ? 'step' : null, onclick() { location.hash = `#/${u.id}/${i}`; } }, `${i + 1}. ${s.title}`))), body);
-      u.sections[sec].render(body);
+      const scn = u.sections[sec];
+      if (scn.lab) body.append(Lab.labShell(r => scn.render(r), typeof scn.lab === 'string' ? Lab.simQuiz[scn.lab] : scn.lab)); else scn.render(body);
       app.append(h('div', { class: 'controls' },
         sec > 0 ? h('button', { class: 'btn', type: 'button', onclick() { location.hash = `#/${u.id}/${sec - 1}`; } }, 'השלב הקודם') : null,
         sec < u.sections.length - 1 ? h('button', { class: 'btn primary', type: 'button', onclick() { location.hash = `#/${u.id}/${sec + 1}`; } }, 'לשלב הבא') : h('a', { class: 'btn', href: '#/' }, 'חזרה למסך היחידות')));

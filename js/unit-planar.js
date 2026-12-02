@@ -6,6 +6,6 @@
     id: 'planar', title: 'תנועה במישור: בליסטיקה, מעגלית ויחסית', syllabus: [3],
     blurb: 'משגרים קליע וחוקרים טווח, גובה וזווית פגיעה; קוראים תאוצה רדיאלית ומשיקית בתנועה מעגלית; וחוצים נהר מנקודות מבט של הגדה ושל המים.',
     practice: ['מעבדה בליסטית עם יעד ושאלות הפוכות (איזו זווית? איזו מהירות?)', 'תנועה מעגלית: מהירות, תאוצה רדיאלית ומשיקית', 'תנועה יחסית ומעבר בין מערכות ייחוס'],
-    sections: [{ title: 'מעבדה בליסטית', render: sim('ballistic') }, { title: 'תנועה מעגלית', render: sim('circular') }, { title: 'תנועה יחסית: נהר', render: sim('river') }],
+    sections: [{ title: 'מעבדה בליסטית', render: sim('ballistic'), lab: 'ballistic' }, { title: 'תנועה מעגלית', render: sim('circular'), lab: 'circular' }, { title: 'תנועה יחסית: נהר', render: sim('river'), lab: 'river' }],
   });
 })();

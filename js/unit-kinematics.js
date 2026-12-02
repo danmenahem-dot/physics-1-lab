@@ -24,6 +24,7 @@
 
   /* ---------- 2. הדמיה ---------- */
   function sim(root) {
+    const LEARN = !!Lab._learn;
     let s = 1, locked = false, stage, graphs, p1, p2, revealed = false;
     const predBox = h('div', {}), desc = h('div', { class: 'prompt' }), read = h('div', { class: 'readout' }), cards = h('div', { class: 'two' });
     const gArea = h('div', {});
@@ -37,18 +38,18 @@
       desc.innerHTML = `<p>עגלה על מסילה. <b>הכיוון החיובי: ${side}.</b> בזמן t = 0 היא נמצאת ${fmt(Math.abs(BASE.x0), 0)} מ׳ מימין לראשית, נעה ימינה במהירות ${BASE.v0} m/s, ובולם מושך שמאלה בתאוצה קבועה בגודל ${Math.abs(BASE.a)} m/s².</p>` +
         `<p>לפי הכיוון שבחרתם: ${ltr('x<sub>0</sub> = ' + sv(s * BASE.x0, 'm', 0))}, ${ltr('v<sub>0</sub> = ' + sv(s * BASE.v0, 'm/s', 0))}, ${ltr('a = ' + sv(s * BASE.a, 'm/s²', 0))}. אותה תנועה, סימנים אחרים.</p>`;
       const opts2 = [{ v: 'pos', t: 'חיובי' }, { v: 'neg', t: 'שלילי' }, { v: 'zero', t: 'אפס' }];
-      p1 = Predict({
+      p1 = Predict({ learn: LEARN,
         q: 'ניבוי 1: מה תעשה העגלה במשך 4 השניות?', lockLabel: 'נעל ניבוי 1',
         options: [{ v: 'forever', t: 'תמשיך ימינה כל הזמן' }, { v: 'return', t: 'תיעצר, תחליף כיוון ותחזור' }, { v: 'stay', t: 'תיעצר ותישאר במקום' }],
         correct: 'return', onLock: check, explain: 'התאוצה מנוגדת למהירות ההתחלתית, ולכן המהירות קטנה, מתאפסת ב־t = 1.5 s והופכת לסימן ההפוך. שימו לב לנקודה v = 0 בגרף.',
       });
-      p2 = Predict({
+      p2 = Predict({ learn: LEARN,
         q: `ניבוי 2: ההעתק ${ltr('Δx')} בין t = 0 ל־t = 4 s, <b>לפי הכיוון החיובי שבחרתם</b>, יהיה:`, lockLabel: 'נעל ניבוי 2', options: opts2,
         correct: () => { const d = s * P.displacement(BASE, 0, T0); return Math.abs(d) < 1e-9 ? 'zero' : d > 0 ? 'pos' : 'neg'; }, onLock: check,
         explain: () => `${ltr('Δx = x(4) − x(0) = ' + sv(s * BASE.x0 + 0, 'm', 0).replace(/.*/, '') + sv(s * P.pos(BASE, 4), 'm', 0) + ' − (' + sv(s * BASE.x0, 'm', 0) + ') = ' + sv(s * P.displacement(BASE, 0, T0), 'm', 0))}. הסימן תלוי בכיוון החיובי, הגודל לא.`,
       });
       predBox.innerHTML = ''; predBox.append(p1.el, p2.el);
-      stage.setSign(s); stage.setT(0); stage.pause(); stage.setLocked(true); refresh();
+      stage.setSign(s); stage.setT(0); stage.pause(); stage.setLocked(!LEARN); refresh();
     }
     function check() { if (p1.locked && p2.locked) { locked = true; stage.setLocked(false); } else if (p1.locked || p2.locked) locked = true; }
     function onTime(t) {
@@ -133,6 +134,6 @@
     id: 'kinematics', title: 'קינמטיקה על ציר', syllabus: [1, 2],
     blurb: 'עגלה על מסילה שמחליפה כיוון. מבחינים בין דרך להעתק, בין ממוצעת לרגעית ובין מהירות לתאוצה, לצד גרפי x, v, a מסונכרנים.',
     practice: ['בחירת כיוון חיובי וניבוי לפני הפעלה', 'הפעלה, עצירה וגרירת זמן עם גרפים ויחידות', 'דוגמה פתורה ותרגילים דומים'],
-    sections: [{ title: 'למה?', render: why }, { title: 'הדמיה', render: sim }, { title: 'דוגמה ותרגיל', render: exSec }],
+    sections: [{ title: 'למה?', render: why }, { title: 'הדמיה', render: sim, lab: 'kinGeneral' }, { title: 'דוגמה ותרגיל', render: exSec }],
   });
 })();

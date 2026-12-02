@@ -293,6 +293,6 @@
     id: 'vectors', title: 'וקטורים', syllabus: [2],
     blurb: 'מנקודת העצירה: A הוא 7 מטר ימינה ו־B הוא 4 מטר שמאלה. מוצאים את A − B, גוררים וקטורים ורואים רכיבים.',
     practice: ['חיסור וקטורים על ציר, עם רמזים והדמיה של ההיפוך', 'גרירת A ו־B וקריאת רכיבים', 'בחירת רביע לפני חשיפת הזווית'],
-    sections: [{ title: 'למה וקטור?', render: why }, { title: 'A − B על ציר', render: sub1Dsec }, { title: 'גרירה ורכיבים', render: drag }, { title: 'רביע ואז זווית', render: quadSec }],
+    sections: [{ title: 'למה וקטור?', render: why }, { title: 'A − B על ציר', render: sub1Dsec, lab: 'pathDisp' }, { title: 'גרירה ורכיבים', render: drag, lab: 'compSim' }, { title: 'רביע ואז זווית', render: quadSec, lab: 'quadCalc' }],
   });
 })();
