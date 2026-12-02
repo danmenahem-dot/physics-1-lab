@@ -189,7 +189,7 @@
       const mm = (v, d = 1) => `${fmt(v, d)}`;
       read.innerHTML = cell('A (רכיבים)', `(${mm(A[0])}, ${mm(A[1])}) m`) + cell('B (רכיבים)', `(${mm(B[0])}, ${mm(B[1])}) m`) +
         cell(op === '-' ? 'A − B (רכיבים)' : 'A + B (רכיבים)', `(${mm(r[0])}, ${mm(r[1])}) m`) + cell('גודל התוצאה', `${fmt(P.mag(r[0], r[1]), 2)} m`) +
-        (answered ? cell('זווית מ־+x נגד כיוון השעון', `${fmt(P.angleDeg(r[0], r[1]), 1)}°`) : cell('זווית', 'מוסתרת עד שבוחרים רביע'));
+        (answered && P.angleDeg(r[0], r[1]) !== null ? cell('זווית מ־+x נגד כיוון השעון', `${fmt(P.angleDeg(r[0], r[1]), 1)}°`) : cell('זווית', 'מוסתרת עד שבוחרים רביע'));
       gate.innerHTML = '';
       const qd = P.quadrant(r[0], r[1]);
       if (qd === 'origin') gate.append(h('p', { class: 'note' }, 'התוצאה היא וקטור האפס: אין לו כיוון.'));

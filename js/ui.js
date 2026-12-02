@@ -211,6 +211,7 @@
           if (f.kind === 'choice') ok = raw === f.answer;
           else { val = P.parseNum(raw); ok = !isNaN(val) && Math.abs(val - f.answer) <= (f.tol == null ? 0.01 : f.tol); if (isNaN(val)) { msgs.push(`<b>${f.short || 'שדה'}:</b> יש להזין מספר.`); return; } }
           st.attempts++;
+          if (!ok) log({ unit: cfg.key, ex: idx, field: f.id, wrong: true, cat: f.cat || ex.cat || 'concept', val: String(raw).slice(0, 24), hintLevel: st.hint.level });
           if (ok) st.solved[f.id] = true; else msgs.push(`<b>${f.short || 'שדה'}:</b> ` + ((f.wrong && f.wrong(val)) || 'לא מדויק. בדקו סימן, יחידות והצבה, או פתחו רמז.'));
         });
         drawFields();

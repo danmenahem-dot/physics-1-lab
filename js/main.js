@@ -17,8 +17,10 @@
     const all = Lab.units;
     const covered = new Set(all.flatMap(u => u.syllabus));
     app.innerHTML = '';
+    const last = Lab.store.get('last', null);
     app.append(
       h('h1', {}, 'מעבדת פיזיקה 1'),
+      last && last.hash && last.hash !== '#/' ? h('div', { class: 'resume' }, 'המשך מהמקום האחרון בדפדפן הזה: ', h('a', { href: last.hash, onclick() { setTimeout(() => window.scrollTo(0, last.y || 0), 60); } }, last.title || last.hash)) : null,
       h('p', {}, 'בכל מודול: שאלה שמראה למה צריך את הרעיון, ניבוי או ניסיון, הדמיה לשחק בה, רמזים מדורגים ופתרון מלא לפי בקשה. אחרי כל דוגמה יש תרגיל דומה עם נתונים אחרים.'),
       h('div', { class: 'grid-units' }, all.map((u, i) => h('a', { class: 'ucard', href: `#/${u.id}` },
         h('div', { class: 'tag' }, `מודול ${i + 1} · יחידת סילבוס ${u.syllabus.join(', ')}`), h('h3', {}, u.title), h('p', { class: 'note' }, u.blurb),
@@ -36,25 +38,44 @@
     document.body.append(a); a.click(); a.remove();
   }
 
-  function unitView(u, sec) {
+  function unitView(u, mode, arg) {
     crumbs.textContent = u.title;
     app.innerHTML = '';
+    const has = !!Lab.content[u.id];
+    const labIdx = /^\d+$/.test(mode) ? parseInt(mode, 10) : null;
+    const cur = labIdx !== null || mode === 'lab' ? 'lab' : mode;
+    const mk = (id, t, href) => h('a', { href, 'aria-current': cur === id ? 'page' : null }, t);
+    const modes = h('nav', { class: 'modes', 'aria-label': 'מצבי לימוד' },
+      has ? mk('theory', 'תיאוריה', `#/${u.id}/theory`) : null, mk('lab', 'מעבדה ותרגול', `#/${u.id}/0`),
+      has ? [mk('notes', 'המחברת', `#/${u.id}/notes/deep`), mk('formulas', 'נוסחאות', `#/${u.id}/formulas`)] : null);
+    app.append(h('h1', {}, u.title), modes);
     const body = h('div', { id: 'sec' });
-    const tabs = h('div', { class: 'tabs', role: 'tablist' }, u.sections.map((s, i) => h('button', { type: 'button', 'aria-current': i === sec ? 'step' : null, onclick() { location.hash = `#/${u.id}/${i}`; } }, `${i + 1}. ${s.title}`)));
-    app.append(h('h1', {}, u.title), h('p', { class: 'note' }, u.blurb), tabs, body);
-    u.sections[sec].render(body);
-    const nav = h('div', { class: 'controls' },
-      sec > 0 ? h('button', { class: 'btn', type: 'button', onclick() { location.hash = `#/${u.id}/${sec - 1}`; } }, 'השלב הקודם') : null,
-      sec < u.sections.length - 1 ? h('button', { class: 'btn primary', type: 'button', onclick() { location.hash = `#/${u.id}/${sec + 1}`; } }, 'לשלב הבא') : h('a', { class: 'btn', href: '#/' }, 'חזרה למסך היחידות'));
-    app.append(nav);
+    if (cur === 'lab') {
+      const sec = Math.min(Math.max(labIdx || 0, 0), u.sections.length - 1);
+      app.append(h('p', { class: 'note' }, u.blurb), h('div', { class: 'tabs', role: 'tablist' }, u.sections.map((s, i) => h('button', { type: 'button', 'aria-current': i === sec ? 'step' : null, onclick() { location.hash = `#/${u.id}/${i}`; } }, `${i + 1}. ${s.title}`))), body);
+      u.sections[sec].render(body);
+      app.append(h('div', { class: 'controls' },
+        sec > 0 ? h('button', { class: 'btn', type: 'button', onclick() { location.hash = `#/${u.id}/${sec - 1}`; } }, 'השלב הקודם') : null,
+        sec < u.sections.length - 1 ? h('button', { class: 'btn primary', type: 'button', onclick() { location.hash = `#/${u.id}/${sec + 1}`; } }, 'לשלב הבא') : h('a', { class: 'btn', href: '#/' }, 'חזרה למסך היחידות')));
+      Lab.trackPosition(`${u.title}: ${u.sections[sec].title}`);
+    } else {
+      app.append(body);
+      if (cur === 'theory') { Lab.book.theoryView(u, body); Lab.trackPosition(u.title + ': תיאוריה'); if (arg) setTimeout(() => { const el = document.getElementById('t-' + arg); if (el) el.scrollIntoView(); }, 0); }
+      else if (cur === 'notes') { Lab.book.notesView(u, body, arg); Lab.trackPosition(u.title + ': מחברת'); }
+      else if (cur === 'formulas') Lab.book.formulasView(u, body);
+    }
   }
 
   function route() {
-    const [, id, sec] = location.hash.split('/');
-    const u = Lab.units.find(x => x.id === id);
+    const [, id, a, b] = location.hash.split('/');
     window.scrollTo(0, 0);
+    if (id === 'notebook') { crumbs.textContent = 'המחברת שלי'; app.innerHTML = ''; return Lab.book.notebookHome(app); }
+    if (id === 'formulas') { crumbs.textContent = 'נוסחאות'; app.innerHTML = ''; return Lab.book.formulasView(null, app, decodeURIComponent(a || '')); }
+    if (id === 'mistakes') { crumbs.textContent = 'מחברת הטעויות'; app.innerHTML = ''; return Lab.book.mistakesView(app); }
+    if (id === 'search') { crumbs.textContent = 'חיפוש'; app.innerHTML = ''; return Lab.book.searchView(app, a); }
+    const u = Lab.units.find(x => x.id === id);
     if (!u) return home();
-    unitView(u, Math.min(Math.max(parseInt(sec || '0', 10) || 0, 0), u.sections.length - 1));
+    unitView(u, a || '0', b);
   }
   window.addEventListener('hashchange', route);
   let wide = window.innerWidth > 860;
@@ -64,6 +85,12 @@
   const setFs = v => { fs = Math.max(15, Math.min(26, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); try { localStorage.setItem('physlab.fs', fs); } catch (e) { /* ignore */ } };
   document.getElementById('fontUp').onclick = () => setFs(fs + 2);
   document.getElementById('fontDown').onclick = () => setFs(fs - 2);
+  const applyTheme = t => document.documentElement.setAttribute('data-theme', t);
+  let theme = Lab.store.get('theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  applyTheme(theme);
+  document.getElementById('themeBtn').onclick = () => { theme = theme === 'light' ? 'dark' : 'light'; applyTheme(theme); Lab.store.set('theme', theme); };
+  const gs = document.getElementById('gsearch');
+  gs.onkeydown = e => { if (e.key === 'Enter' && gs.value.trim()) location.hash = '#/search/' + encodeURIComponent(gs.value.trim()); };
   if (!Lab.testMode) setFs(fs);
   route();
 })();

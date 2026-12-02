@@ -37,9 +37,17 @@
     if (tt === null) return Math.abs(displacement(m, t1, t2));
     return Math.abs(pos(m, tt) - pos(m, t1)) + Math.abs(pos(m, t2) - pos(m, tt));
   }
-  const avgVel = (m, t1, t2) => displacement(m, t1, t2) / (t2 - t1);
-  const avgSpeed = (m, t1, t2) => distance(m, t1, t2) / (t2 - t1);
-  const secant = (f, t0, dt) => (f(t0 + dt) - f(t0)) / dt;
+  /* מרווח זמן אפס: ממוצעת אינה מוגדרת (null), לא אינסוף */
+  const avgVel = (m, t1, t2) => (Math.abs(t2 - t1) < EPS ? null : displacement(m, t1, t2) / (t2 - t1));
+  const avgSpeed = (m, t1, t2) => (Math.abs(t2 - t1) < EPS ? null : distance(m, t1, t2) / (t2 - t1));
+  const secant = (f, t0, dt) => (Math.abs(dt) < EPS ? null : (f(t0 + dt) - f(t0)) / dt);
+  /* היכן נמצא רגע ההחלפה ביחס לפרק הזמן: 'inside' | 'edge' | 'outside' | 'none' */
+  function turnPlace(m, t1, t2) {
+    const tt = turnTime(m);
+    if (tt === null) return 'none';
+    if (Math.abs(tt - t1) < 1e-9 || Math.abs(tt - t2) < 1e-9) return 'edge';
+    return tt > t1 && tt < t2 ? 'inside' : 'outside';
+  }
 
   /* שטחים חתומים מתחת לפונקציה: חיובי, שלילי, נטו וכולל */
   function signedAreas(f, a, b, n = 4000) {
@@ -73,9 +81,51 @@
     if (ax) return y > 0 ? '+y' : '-y';
     return x > 0 ? (y > 0 ? 1 : 4) : (y > 0 ? 2 : 3);
   }
-  function angleDeg(x, y) { let a = Math.atan2(y, x) * 180 / Math.PI; if (a < 0) a += 360; return a; }
-  const refAngle = (x, y) => Math.atan2(Math.abs(y), Math.abs(x)) * 180 / Math.PI;
-  const angleFromRef = (q, al) => (q === 1 ? al : q === 2 ? 180 - al : q === 3 ? 180 + al : 360 - al);
+  /* לווקטור האפס אין כיוון: מחזירים null ולא 0° */
+  function angleDeg(x, y) {
+    if (Math.abs(x) < EPS && Math.abs(y) < EPS) return null;
+    let a = Math.atan2(y, x) * 180 / Math.PI; if (a < 0) a += 360;
+    return a >= 360 - 1e-9 ? 0 : a;
+  }
+  const refAngle = (x, y) => (Math.abs(x) < EPS && Math.abs(y) < EPS ? null : Math.atan2(Math.abs(y), Math.abs(x)) * 180 / Math.PI);
+  /* תיקון תוצאת arctan של מחשבון: arctan(y/x) נותן זווית בין −90° ל־90° בלבד */
+  function arctanNaive(x, y) { return Math.abs(x) < EPS ? null : Math.atan(y / x) * 180 / Math.PI; }
+  function fixArctan(x, y) {
+    const n = arctanNaive(x, y);
+    if (n === null) return angleDeg(x, y);
+    return x > 0 ? (n < 0 ? n + 360 : n) : n + 180;
+  }
+  const angleFromRef = (q, al) => (q === 1 ? al : q === 2 ? 180 - al : q === 3 ? 180 + al : q === 4 ? 360 - al : null);
+  /* זווית שנמדדת מציר +y (לדוגמה "מהצפון") לעומת זווית מציר +x */
+  const fromNorth = (x, y) => { const a = angleDeg(x, y); if (a === null) return null; let b = 90 - a; if (b < 0) b += 360; return b; };
+  const componentsFromAngle = (r, thetaDeg) => [r * Math.cos(thetaDeg * Math.PI / 180), r * Math.sin(thetaDeg * Math.PI / 180)];
+  const componentsFromNorth = (r, phiDeg) => [r * Math.sin(phiDeg * Math.PI / 180), r * Math.cos(phiDeg * Math.PI / 180)];
+
+  /* ---------- פעולות על וקטורים (2D/3D כמערכים) ---------- */
+  const vAdd = (a, b) => a.map((v, i) => v + b[i]);
+  const vSub = (a, b) => a.map((v, i) => v - b[i]);
+  const vScale = (a, k) => a.map(v => v * k);
+  const vLen = a => Math.hypot(...a);
+  const vDot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  const vCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const vIsZero = a => vLen(a) < EPS;
+  const vEqual = (a, b, tol = 1e-9) => vSub(a, b).every(v => Math.abs(v) < tol);
+  /* זווית בין שני וקטורים (מעלות); לא מוגדרת אם אחד מהם אפס */
+  function vAngle(a, b) {
+    if (vIsZero(a) || vIsZero(b)) return null;
+    // atan2(|a×b|, a·b) יציב מספרית גם ליד 0° ו־180° (acos לא)
+    const c = vCross([a[0], a[1], a[2] || 0], [b[0], b[1], b[2] || 0]);
+    return Math.atan2(Math.hypot(c[0], c[1], c[2]), vDot(a, b)) * 180 / Math.PI;
+  }
+  /* היטל סקלרי של a על כיוון b */
+  const vProjScalar = (a, b) => (vIsZero(b) ? null : vDot(a, b) / vLen(b));
+  /* 'parallel' | 'antiparallel' | 'none' | 'zero' */
+  function vRelation(a, b) {
+    if (vIsZero(a) || vIsZero(b)) return 'zero';
+    const c = vCross([...a, 0].slice(0, 3), [...b, 0].slice(0, 3));
+    if (vLen(c) > 1e-9 * vLen(a) * vLen(b)) return 'none';
+    return vDot(a, b) > 0 ? 'parallel' : 'antiparallel';
+  }
   function sub1D(a, b) {
     const r = a - b;
     return { value: r, magnitude: Math.abs(r), dir: Math.abs(r) < EPS ? 'zero' : r > 0 ? 'right' : 'left' };
@@ -167,6 +217,8 @@
   return {
     EPS, MINUS, fmt, parseNum, pos, vel, turnTime, turnInside, displacement, distance, avgVel, avgSpeed, secant,
     signedAreas, stopAccel, reversalThreshold, reverses, mag, quadrant, angleDeg, refAngle, angleFromRef, sub1D,
+    arctanNaive, fixArctan, fromNorth, componentsFromAngle, componentsFromNorth, turnPlace,
+    vAdd, vSub, vScale, vLen, vDot, vCross, vIsZero, vEqual, vAngle, vProjScalar, vRelation,
     parseUnit, unitMul, unitDiv, unitEq, unitStr, PARAM_UNITS, motionUnitsConsistent,
     SUB_POOL, subPair, KIN_POOL, kinSummary, STOP_POOL, REV_POOL, VEC_POOL, randomVec,
   };
