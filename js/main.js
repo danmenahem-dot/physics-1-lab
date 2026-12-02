@@ -69,7 +69,7 @@
   function route() {
     const [, id, a, b] = location.hash.split('/');
     window.scrollTo(0, 0);
-    if (id === 'notebook') { crumbs.textContent = 'המחברת שלי'; app.innerHTML = ''; return Lab.book.notebookHome(app); }
+    if (id === 'notebook') { crumbs.textContent = 'המחברת שלי'; app.innerHTML = ''; return a === 'all' ? Lab.book.notebookAll(app, b) : Lab.book.notebookHome(app); }
     if (id === 'formulas') { crumbs.textContent = 'נוסחאות'; app.innerHTML = ''; return Lab.book.formulasView(null, app, decodeURIComponent(a || '')); }
     if (id === 'mistakes') { crumbs.textContent = 'מחברת הטעויות'; app.innerHTML = ''; return Lab.book.mistakesView(app); }
     if (id === 'search') { crumbs.textContent = 'חיפוש'; app.innerHTML = ''; return Lab.book.searchView(app, a); }

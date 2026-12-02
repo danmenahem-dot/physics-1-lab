@@ -96,6 +96,7 @@ footer{max-width:1180px;margin:30px auto;padding:0 18px;color:var(--dim);font-si
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;border-bottom:2px solid var(--line);padding-bottom:8px}
 .modes a,.modes button{font:inherit;font-size:.9rem;text-decoration:none;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.4em .9em;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
 .modes [aria-current=page]{background:#23406a;color:#fff;border-color:var(--cv)}
+[data-theme=light] table.tbl tr.cur td{background:#fff0c2;color:#1d2430}
 [data-theme=light] .modes [aria-current=page]{background:#dbe8fb;color:#12294d}
 .book{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
 .toc{position:sticky;top:62px;max-height:calc(100vh - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.82rem}
@@ -136,3 +137,21 @@ table.tb{border-collapse:collapse;width:100%;margin:10px 0;font-size:.88rem}
 
 .v{unicode-bidi:isolate}
 @media(max-width:860px){.top{position:static;padding:8px 12px;gap:8px}.top .crumbs{flex-basis:100%;order:5}.top .btn,.top .srch{min-height:38px;padding:.25em .6em;font-size:.8rem}#gsearch{flex:1;max-width:none!important}.modes a,.modes button{font-size:.82rem;padding:.35em .7em}}
+.live{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;direction:ltr;text-align:left;font-family:var(--math)}.live b{color:var(--hl)}
+.sim-full .viz-col{position:static}.sim-full svg{max-height:60vh}
+
+/* מחברת: העתקה בכתב יד, פרקים ברצף ודיאגרמות */
+.ipad-sheet{font-size:1.18em;line-height:2.3}
+.ipad-sheet h3{margin-top:1.2em}
+.ipad-sheet .box{padding-block:14px}
+.ipad-sheet .eq{padding-block:10px}
+.nb-chapter{margin-bottom:2.2rem}
+.nb-chapter+.nb-chapter{border-top:3px double var(--line);padding-top:1.2rem}
+figure.diag{margin:12px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+figure.diag svg{width:100%;max-width:560px;height:auto;display:block;margin:auto}
+figure.diag figcaption{font-size:.82rem;color:var(--dim);text-align:center;margin-top:4px}
+.diag .ln{stroke:var(--ink);stroke-width:2;fill:none}.diag .ax{stroke:var(--dim);stroke-width:1.2;fill:none}
+.diag .c1{stroke:var(--cx);stroke-width:3;fill:none}.diag .c2{stroke:var(--cv);stroke-width:3;fill:none}.diag .c3{stroke:var(--ca);stroke-width:3;fill:none}
+.diag .fp{fill:var(--pos);fill-opacity:.35}.diag .fn{fill:var(--neg);fill-opacity:.35}
+.diag text{fill:var(--ink);font-size:13px;font-family:inherit}.diag .dm{fill:var(--dim)}
+@media print{.nb-chapter{break-before:page}.nb-chapter:first-child{break-before:auto}.ipad-sheet{line-height:2.6}figure.diag{break-inside:avoid}}

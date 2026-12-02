@@ -15,7 +15,7 @@
   /* ---------- רינדור בלוקים ---------- */
   const BOX = { def: 'הגדרה', law: 'חוק', assume: 'הנחה / תנאי', model: 'מודל', ident: 'זהות מתמטית', concl: 'מסקנה', warn: 'שימו לב: טעות נפוצה', ex: 'דוגמה', cmp: 'השוואה', why: 'למה צריך את זה?', real: 'מהעולם האמיתי' };
   /* A_x → A עם תחתון x (אינדקס תחתון בכתיב הקורס) */
-  const H = t => String(t).replace(/([A-Za-zαθφ])_([xyzi0-9]+)/g, '$1<sub>$2</sub>');
+  const H = t => String(t).replace(/([A-Za-zαθφ])_([A-Za-z0-9א-ת]+)/g, '$1<sub>$2</sub>');
   Lab.H = H;
   function blocks(list) {
     const frag = document.createDocumentFragment();
@@ -75,18 +75,40 @@
   }
 
   /* ---------- המחברת שלי ---------- */
+  /* סוגי הסיכומים במחברת. deep ו־exam היו מההתחלה; השאר נוספו כדי שכל פרק יהיה מחברת מלאה בפני עצמה */
+  const NOTE_MODES = [
+    ['deep', 'סיכום מעמיק', 'הסבר ברצף: מושגים, משמעות והקשרים'],
+    ['derive', 'פיתוחים מפורטים', 'איך מגיעים לכל נוסחה, צעד אחר צעד'],
+    ['examples', 'דוגמאות פתורות', 'תרגילים פתורים עם בחירת חוק ובדיקה'],
+    ['compare', 'טבלאות השוואה ודיאגרמות', 'מושגים דומים זה ליד זה ושרטוטים'],
+    ['method', 'שיטה וטעויות נפוצות', 'איך מזהים איזה חוק להפעיל, ואיפה טועים'],
+    ['ipad', 'העתקה בכתב יד (אייפד)', 'שורות קצרות ומרווחות להעתקה'],
+    ['exam', 'דף סיכום למבחן', 'ממוקד, מגובה בהנמקה'],
+  ];
+  const modesOf = c => NOTE_MODES.filter(([k]) => c.notes && c.notes[k] && c.notes[k].length);
+  function noteBody(u, m, titled = true) {
+    const c = Lab.content[u.id], list = c.notes[m], label = (NOTE_MODES.find(x => x[0] === m) || [])[1];
+    return h('div', { class: m === 'exam' ? 'exam-sheet' : m === 'ipad' ? 'prose ipad-sheet' : 'prose' }, titled ? h('h2', {}, `${u.title}: ${label}`) : null,
+      m === 'exam' ? h('p', { class: 'note' }, 'כל שורה כאן מגובה בהנמקה. אם משהו לא ברור, חזרו לתיאוריה לפני שמשננים.') : null,
+      m === 'ipad' ? h('p', { class: 'note' }, 'כתבו בכתב יד, בשורות רחבות, ולכל נוסחה צרפו שרטוט קטן. הכתיבה בעצמכם היא חלק מהלמידה.') : null,
+      list.map(sec => [h('h3', {}, sec.title), blocks(sec.blocks)]));
+  }
   function notesView(u, root, mode) {
     const c = Lab.content[u.id];
     if (!c || !c.notes) { root.append(h('p', { class: 'note' }, 'אין עדיין סיכום ליחידה הזו.')); return; }
-    const m = mode === 'exam' ? 'exam' : 'deep';
-    const sw = h('div', { class: 'chips noprint' },
-      h('a', { class: 'chip', href: `#/${u.id}/notes/deep`, 'aria-pressed': m === 'deep' }, 'סיכום מעמיק'),
-      h('a', { class: 'chip', href: `#/${u.id}/notes/exam`, 'aria-pressed': m === 'exam' }, 'סיכום ממוקד למבחן (עותק לאייפד)'));
-    const list = c.notes[m];
-    const body = h('div', { class: m === 'exam' ? 'exam-sheet' : 'prose' }, h('h2', {}, `${u.title}: ${m === 'exam' ? 'דף סיכום למבחן' : 'סיכום מעמיק'}`),
-      m === 'exam' ? h('p', { class: 'note' }, 'כל שורה כאן מגובה בהנמקה. אם משהו לא ברור, חזרו לתיאוריה לפני שמשננים.') : null,
-      list.map(sec => [h('h3', {}, sec.title), blocks(sec.blocks)]));
-    root.append(printBar(sw), body);
+    const avail = modesOf(c), m = avail.some(x => x[0] === mode) ? mode : 'deep';
+    const sw = h('div', { class: 'chips noprint' }, avail.map(([k, t]) => h('a', { class: 'chip', href: `#/${u.id}/notes/${k}`, 'aria-pressed': m === k }, t)),
+      h('a', { class: 'chip', href: `#/notebook/all/${m}` }, 'כל הפרקים ברצף'));
+    root.append(printBar(sw), noteBody(u, m));
+  }
+  /* כל הפרקים ברצף, מסוג סיכום אחד, בלי הדמיות ותרגילים: מתאים לקריאה, להדפסה ולשמירה כ־PDF */
+  function notebookAll(root, mode) {
+    const units = Lab.units.filter(u => Lab.content[u.id] && Lab.content[u.id].notes);
+    const m = NOTE_MODES.some(x => x[0] === mode) ? mode : 'deep';
+    const sw = h('div', { class: 'chips noprint' }, NOTE_MODES.map(([k, t]) => h('a', { class: 'chip', href: `#/notebook/all/${k}`, 'aria-pressed': m === k }, t)), h('a', { class: 'chip', href: '#/notebook' }, 'חזרה למחברת'));
+    const toc = h('nav', { class: 'toc noprint', 'aria-label': 'תוכן עניינים' }, h('b', {}, 'פרקים'), units.map(u => h('a', { href: `#/notebook/all/${m}`, onclick(e) { e.preventDefault(); const t = document.getElementById('nb-' + u.id); t && t.scrollIntoView(); } }, u.title)));
+    const body = h('div', { class: 'notebook-all' }, units.filter(u => Lab.content[u.id].notes[m] && Lab.content[u.id].notes[m].length).map(u => h('section', { id: 'nb-' + u.id, class: 'nb-chapter' }, noteBody(u, m))));
+    root.append(h('h1', {}, `המחברת שלי: ${(NOTE_MODES.find(x => x[0] === m) || [])[1]}`), printBar(sw), h('div', { class: 'book' }, toc, body));
   }
 
   /* ---------- דף נוסחאות חכם ---------- */
@@ -119,7 +141,7 @@
     Object.keys(Lab.content).forEach(id => {
       const u = Lab.units.find(x => x.id === id), c = Lab.content[id];
       (c.theory || []).forEach(s => out.push({ title: `${u.title} · תיאוריה · ${s.title}`, hash: `#/${id}/theory/${s.id}`, text: s.title + ' ' + plain(s.blocks) }));
-      ['deep', 'exam'].forEach(m => ((c.notes || {})[m] || []).forEach(s => out.push({ title: `${u.title} · מחברת · ${s.title}`, hash: `#/${id}/notes/${m}`, text: s.title + ' ' + plain(s.blocks) })));
+      NOTE_MODES.map(x => x[0]).forEach(m => ((c.notes || {})[m] || []).forEach(s => out.push({ title: `${u.title} · מחברת · ${s.title}`, hash: `#/${id}/notes/${m}`, text: s.title + ' ' + plain(s.blocks) })));
       (c.formulas || []).forEach(f => out.push({ title: `${u.title} · נוסחה · ${f.name}`, hash: `#/formulas/${encodeURIComponent(f.name)}`, text: [f.name, f.meaning, f.tags].join(' ') }));
     });
     return out;
@@ -143,7 +165,8 @@
     root.append(h('h1', {}, 'המחברת שלי'),
       h('p', {}, 'לכל פרק יש סיכום מעמיק (עם ההנמקות) ודף סיכום ממוקד למבחן שמתאים להדפסה או לשמירה כ־PDF. הסיכומים כתובים כחומר לימוד ולא כרשימת נוסחאות יבשה.'),
       h('div', { class: 'grid-units' }, Lab.units.filter(u => Lab.content[u.id] && Lab.content[u.id].notes).map(u => h('div', { class: 'ucard' }, h('h3', {}, u.title),
-        h('div', { class: 'chips' }, h('a', { class: 'chip', href: `#/${u.id}/notes/deep` }, 'סיכום מעמיק'), h('a', { class: 'chip', href: `#/${u.id}/notes/exam` }, 'דף למבחן'), h('a', { class: 'chip', href: `#/${u.id}/theory` }, 'תיאוריה'))))),
+        h('div', { class: 'chips' }, modesOf(Lab.content[u.id]).map(([k, t]) => h('a', { class: 'chip', href: `#/${u.id}/notes/${k}` }, t)), h('a', { class: 'chip', href: `#/${u.id}/theory` }, 'תיאוריה'))))),
+      h('h2', {}, 'כל הפרקים ברצף (בלי הדמיות ותרגילים)'), h('div', { class: 'chips' }, NOTE_MODES.map(([k, t]) => h('a', { class: 'chip', href: `#/notebook/all/${k}` }, t))),
       h('h2', {}, 'סימניות'),
       (store.get('bm', []).length ? store.get('bm', []).map(b => h('p', {}, h('a', { href: b.hash }, b.title))) : h('p', { class: 'note' }, 'אין סימניות. סמנו כוכב ליד כותרת כדי לשמור מקום. הסימניות נשמרות רק בדפדפן הזה.')),
       h('p', {}, h('a', { href: '#/formulas' }, 'דף הנוסחאות החכם')));
@@ -153,10 +176,18 @@
   /* ---------- מחברת טעויות: מבוססת רק על ניסיונות אמיתיים שנרשמו בדפדפן הזה ---------- */
   const CATS = { concept: 'מושג (למשל מסלול/העתק, שוויון)', law: 'בחירת חוק או פונקציה', sign: 'סימנים וכיוונים', axis: 'בחירת צירים', decomp: 'פירוק לרכיבים', trig: 'טריגונומטריה וזוויות', algebra: 'אלגברה וחישוב', calculus: 'חדו״א', units: 'יחידות', sanity: 'חוסר בדיקת סבירות' };
   const readLog = () => { try { return JSON.parse(localStorage.getItem('physlab.log.v1') || '[]'); } catch (e) { return []; } };
+  /* מפתח תרגול → בנק, שם היחידה ומסלול חזרה. תחילית: vec/kin/cal */
+  const BANKS = { vec: ['vectorBank', 'vectors', 'וקטורים'], kin: ['kinBank', 'kinematics', 'קינמטיקה'], cal: ['calBank', 'calculus', 'נגזרות ואינטגרלים'] };
   function keyTitle(key) {
-    const m = /^vec-([a-z]+)-L(\d)$/.exec(key || ''), b = Lab.vectorBank;
-    if (m && b) { const t = b.TOPICS.find(x => x.id === m[1]); return t ? `${t.title} · ${b.LEVELS[+m[2]]}` : key; }
+    const m = /^(vec|kin|cal)-([a-z0-9]+)-L(\d)$/.exec(key || '');
+    if (m) { const [bn, , un] = BANKS[m[1]], b = Lab[bn]; const t = b && b.TOPICS.find(x => x.id === m[2]); if (t) return `${un} · ${t.title} · ${b.LEVELS[+m[3]]}`; }
     return key || 'ללא שם';
+  }
+  function bankLink(key) {
+    const m = /^(vec|kin|cal)-/.exec(key || ''); if (!m) return '';
+    const unitId = BANKS[m[1]][1], u = Lab.units.find(x => x.id === unitId); if (!u) return '';
+    const idx = u.sections.findIndex(s => /^בנק תרגול/.test(s.title));
+    return h('a', { href: `#/${unitId}/${idx >= 0 ? idx : 0}` }, 'לתרגול חוזר');
   }
   function mistakeReport(log) {
     const wrong = log.filter(e => e.wrong), solved = log.filter(e => e.solved);
@@ -175,7 +206,7 @@
     if (!log.length) { root.append(h('p', {}, 'עדיין אין ניסיונות רשומים. אחרי תרגול במעבדה יופיעו כאן הטעויות לפי סוג.')); return; }
     root.append(h('h2', {}, 'טעויות לפי סוג'), h('table', { class: 'tb' }, h('tbody', {}, Object.entries(rep.byCat).sort((a, b) => b[1] - a[1]).map(([c, n]) => h('tr', {}, h('td', {}, CATS[c] || c), h('td', {}, String(n)))))),
       h('h2', {}, 'לפי תרגיל ורמה'), h('table', { class: 'tb' }, h('thead', {}, h('tr', {}, ['נושא', 'טעויות', 'פתרונות מלאים', 'חזרה'].map(t => h('th', {}, t)))),
-        h('tbody', {}, Object.entries(rep.byKey).map(([k, v]) => h('tr', {}, h('td', {}, keyTitle(k)), h('td', {}, String(v.w)), h('td', {}, String(v.s)), h('td', {}, /^vec-/.test(k) ? h('a', { href: '#/vectors/4' }, 'לתרגול חוזר') : ''))))),
+        h('tbody', {}, Object.entries(rep.byKey).map(([k, v]) => h('tr', {}, h('td', {}, keyTitle(k)), h('td', {}, String(v.w)), h('td', {}, String(v.s)), h('td', {}, bankLink(k)))))),
       h('h2', {}, 'היסטוריה אחרונה'), h('ul', {}, log.slice(-25).reverse().map(e => h('li', {}, `${(e.t || '').slice(0, 16).replace('T', ' ')} · ${keyTitle(e.unit)} · ${e.wrong ? 'טעות (' + (CATS[e.cat] || e.cat) + ')' : e.solved ? 'נפתר' + (e.solutionShown ? ' אחרי הצגת פתרון' : '') : 'פעולה'}`))));
   }
   function exportReport(rep, log) {
@@ -188,5 +219,5 @@
     document.body.append(a); a.click(); a.remove();
   }
 
-  Lab.book = { mistakesView, theoryView, notesView, formulasView, searchView, notebookHome, blocks };
+  Lab.book = { mistakesView, theoryView, notesView, notebookAll, formulasView, searchView, notebookHome, blocks };
 })();

@@ -140,6 +140,26 @@
     return w;
   };
 
+  /* 5ב. סיבוב צירים: הווקטור קבוע והרכיבים משתנים */
+  Lab.sims.rotAxes = () => {
+    let phi = 30; const Av = [3, 4];
+    const st = stage(7, 380), ro = readout();
+    const draw = () => {
+      st.clear();
+      const c = Math.cos(phi * D2R), sn = Math.sin(phi * D2R), ex = [c, sn], ey = [-sn, c];
+      st.line(-7 * ex[0], -7 * ex[1], 7 * ex[0], 7 * ex[1], COL.B, '6 4', 1.6); st.line(-7 * ey[0], -7 * ey[1], 7 * ey[0], 7 * ey[1], COL.R, '6 4', 1.6);
+      st.text(6.4 * ex[0], 6.4 * ex[1] - .5, "x′", 'middle', COL.B); st.text(6.4 * ey[0], 6.4 * ey[1], "y′", 'middle', COL.R);
+      const nx = Av[0] * c + Av[1] * sn, ny = -Av[0] * sn + Av[1] * c;
+      st.arrow(0, 0, Av[0], Av[1], COL.A, 4);
+      st.arrow(0, 0, nx * ex[0], nx * ex[1], COL.B, 2.6); st.arrow(0, 0, ny * ey[0], ny * ey[1], COL.R, 2.6);
+      ro.innerHTML = row("A_x ו־A_y (צירים מקוריים)", ltr('(3, 4)')) + row("A′_x", fmt(nx, 3)) + row("A′_y", fmt(ny, 3)) +
+        row('הגודל לפי הצירים החדשים', fmt(Math.hypot(nx, ny), 3)) + row('הגודל המקורי', fmt(P.vLen(Av), 3));
+    };
+    const sl = Slider('זווית סיבוב הצירים φ', -180, 180, 5, phi, v => { phi = v; draw(); }, '°');
+    draw();
+    return wrap(h('h4', {}, 'סיבוב צירים'), h('p', { class: 'note' }, 'הווקטור (הכתום) אינו זז. סובבו את הצירים וראו שהרכיבים משתנים אבל הגודל קבוע. חפשו זווית שבה רכיב אחד מתאפס.'), st.svg, sl.el, ro);
+  };
+
   /* 6. מכפלה סקלרית ווקטורית */
   Lab.sims.dotCross = () => {
     let a = 4, b = 3, ang = 60;

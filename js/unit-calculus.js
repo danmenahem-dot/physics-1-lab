@@ -113,7 +113,7 @@
     const pr = Predict({
       q: 'לפני שמזיזים: ההעתק של העגלה בין t = 0 ל־t = 4 s (השטח החתום מתחת ל־v(t)) יהיה:',
       options: [{ v: 'pos', t: 'חיובי' }, { v: 'neg', t: 'שלילי' }, { v: 'zero', t: 'אפס' }], correct: 'neg', immediate: true,
-      explain: 'השטח מעל הציר הוא 4.5 m והשטח מתחת לציר הוא 12.5 m. שטח מתחת לציר נספר שלילי: ' + ltr('Δx = 4.5 − 12.5 = −8 m') + '. כדאי לגרור את T ולראות איך הסכום משתנה.',
+      explain: (() => { const a4 = P.signedAreas(vf, 0, T); return `השטח מעל הציר הוא ${fmt(a4.pos, 1)} m והשטח מתחת לציר הוא ${fmt(-a4.neg, 1)} m. שטח מתחת לציר נספר שלילי: ` + ltr(`Δx = ${fmt(a4.pos, 1)} ${M} ${fmt(-a4.neg, 1)} = ${M}${fmt(Math.abs(a4.net), 1)} m`) + '. כדאי לגרור את T ולראות איך הסכום משתנה.'; })(),
     });
     root.append(h('div', { class: 'card' }, pr.el), h('div', { class: 'split' }, h('div', {}, pl, h('div', { class: 'legend' }, h('span', {}, h('i', { style: { background: 'var(--pos)' } }), 'כחול: שטח חיובי (נע בכיוון החיובי)'), h('span', {}, h('i', { style: { background: 'var(--neg)' } }), 'ורוד: שטח שלילי'))),
       h('div', {}, sl.el, h('div', { class: 'controls' }, h('button', { class: 'chip', type: 'button', 'aria-pressed': 'true', onclick(e) { known = !known; e.currentTarget.setAttribute('aria-pressed', String(known)); draw(); } }, 'נתון x₀'), h('div', { style: { flex: 1 } }, xs.el)), out, msg,
@@ -161,10 +161,15 @@
     });
   }
 
+  /* חשיפת ההדמיות הקיימות לשימוש בתוך פרקי התיאוריה */
+  const asSim = fn => () => { const d = h('div', {}); fn(d); return d; };
+  Lab.sims.secX = asSim(secX); Lab.sims.secV = asSim(secV); Lab.sims.areaSigned = asSim(area);
+
   Lab.register({
     id: 'calculus', title: 'נגזרות ואינטגרלים מתוך התנועה', syllabus: [2],
     blurb: 'מכווצים מרווח זמן ורואים מיתר הופך למשיק, קוראים תאוצה משיפוע v(t), וצובעים שטח חתום שנותן העתק, גם בכיוון השלילי.',
     practice: ['שיפוע מיתר → משיק → מהירות רגעית', 'שיפוע v(t) → תאוצה', 'שטח חתום, דרך כוללת ומתי צריך x₀'],
-    sections: [{ title: 'למה?', render: why }, { title: 'מיתר ומשיק (x→v)', render: secX }, { title: 'שיפוע v→a', render: secV }, { title: 'שטח → העתק', render: area }, { title: 'דוגמה ותרגיל', render: exSec }],
+    sections: [{ title: 'למה?', render: why }, { title: 'מיתר ומשיק (x→v)', render: secX }, { title: 'שיפוע v→a', render: secV }, { title: 'שרשרת x→v→a', render: r => r.append(Lab.sims.diffChain()) }, { title: 'שטח → העתק', render: area },
+      { title: 'צבירת שטחים קטנים', render: r => r.append(Lab.sims.accum()) }, { title: 'סכומי רימן', render: r => r.append(Lab.sims.riemann()) }, { title: 'אינטגרציה a→v→x', render: r => r.append(Lab.sims.intChain()) }, { title: 'דוגמה ותרגיל', render: exSec }],
   });
 })();

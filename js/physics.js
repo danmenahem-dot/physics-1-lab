@@ -214,8 +214,65 @@
   const VEC_POOL = [[-3, 4], [-5, -2], [4, -3], [6, 2], [-4, -4], [2, 5], [5, -4]];
   const randomVec = i => VEC_POOL[i % VEC_POOL.length];
 
+  /* גרף v(t) קווי למקוטעין: pts = [[t0,v0],[t1,v1],...]. מחזיר שטח חתום (העתק), שטח מוחלט (דרך) ורגעי חציית אפס */
+  function pwArea(pts) {
+    let net = 0, total = 0; const zeros = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [t0, v0] = pts[i], [t1, v1] = pts[i + 1], dt = t1 - t0;
+      net += (v0 + v1) / 2 * dt;
+      if (v0 * v1 >= 0) total += Math.abs(v0 + v1) / 2 * dt;
+      else { const tz = t0 + dt * v0 / (v0 - v1); zeros.push(tz); total += Math.abs(v0) * (tz - t0) / 2 + Math.abs(v1) * (t1 - tz) / 2; }
+    }
+    for (let i = 1; i < pts.length - 1; i++) { let a = i - 1, b = i + 1; while (a > 0 && pts[a][1] === 0) a--; while (b < pts.length - 1 && pts[b][1] === 0) b++; if (Math.abs(pts[i][1]) < EPS && pts[a][1] * pts[b][1] < 0) zeros.push(pts[i][0]); }
+    zeros.sort((p, q) => p - q);
+    return { net, total, zeros };
+  }
+  /* שיפוע (תאוצה) של קטע בגרף למקוטעין */
+  const pwSlope = (pts, i) => (pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]);
+
+  /* תאוצת הכובד בקורס (g = 9.8 m/s², כלפי מטה) */
+  const G = 9.8;
+  /* זמני מפגש של שני גופים עם תאוצה קבועה: x_A(t) = x_B(t). מחזיר מערך זמנים t>=0 (ממוין), או 'always' אם הם זהים */
+  function meetTimes(A, B) {
+    const a = (A.a - B.a) / 2, b = A.v0 - B.v0, c = A.x0 - B.x0;
+    if (Math.abs(a) < EPS) {
+      if (Math.abs(b) < EPS) return Math.abs(c) < EPS ? 'always' : [];
+      const t = -c / b; return t >= -EPS ? [Math.max(0, t)] : [];
+    }
+    const d = b * b - 4 * a * c;
+    if (d < -EPS) return [];
+    if (Math.abs(d) <= EPS) { const t = -b / (2 * a); return t >= -EPS ? [Math.max(0, t)] : []; }
+    const r = Math.sqrt(d);
+    return [(-b - r) / (2 * a), (-b + r) / (2 * a)].sort((p, q) => p - q).filter(t => t >= -EPS).map(t => Math.max(0, t));
+  }
+
+  /* ---------- חשבון אינפיניטסימלי: סכומי רימן, נגזרת מספרית, תנועה עם תאוצה ליניארית בזמן a = a0 + j·t ---------- */
+  function riemann(f, a, b, n, mode) {
+    const w = (b - a) / n; let s = 0;
+    for (let i = 0; i < n; i++) {
+      const l = a + i * w, r = l + w;
+      s += mode === 'left' ? f(l) : mode === 'right' ? f(r) : mode === 'mid' ? f((l + r) / 2) : (f(l) + f(r)) / 2;
+    }
+    return s * w;
+  }
+  const deriv = (f, t, e = 1e-5) => (f(t + e) - f(t - e)) / (2 * e);
+  const posJ = (m, t) => m.x0 + m.v0 * t + 0.5 * m.a0 * t * t + m.j * t * t * t / 6;
+  const velJ = (m, t) => m.v0 + m.a0 * t + 0.5 * m.j * t * t;
+  const accJ = (m, t) => m.a0 + m.j * t;
+  /* זמני אפס של v(t) = v0 + a0 t + ½ j t² (t ≥ 0) */
+  function velZerosJ(m) {
+    return quadRoots(0.5 * m.j, m.a0, m.v0);
+  }
+  function quadRoots(a, b, c) {
+    if (Math.abs(a) < 1e-12) return Math.abs(b) < 1e-12 ? [] : [-c / b].filter(t => t >= -EPS);
+    const d = b * b - 4 * a * c; if (d < -EPS) return [];
+    const r = Math.sqrt(Math.max(0, d));
+    return [...new Set([(-b - r) / (2 * a), (-b + r) / (2 * a)].map(t => Math.round(t * 1e9) / 1e9))].sort((p, q) => p - q).filter(t => t >= -EPS);
+  }
+
   return {
-    EPS, MINUS, fmt, parseNum, pos, vel, turnTime, turnInside, displacement, distance, avgVel, avgSpeed, secant,
+    riemann, deriv, posJ, velJ, accJ, velZerosJ, quadRoots,
+    EPS, G, meetTimes, pwArea, pwSlope, MINUS, fmt, parseNum, pos, vel, turnTime, turnInside, displacement, distance, avgVel, avgSpeed, secant,
     signedAreas, stopAccel, reversalThreshold, reverses, mag, quadrant, angleDeg, refAngle, angleFromRef, sub1D,
     arctanNaive, fixArctan, fromNorth, componentsFromAngle, componentsFromNorth, turnPlace,
     vAdd, vSub, vScale, vLen, vDot, vCross, vIsZero, vEqual, vAngle, vProjScalar, vRelation,

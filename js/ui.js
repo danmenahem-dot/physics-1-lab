@@ -279,7 +279,9 @@
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'track', role: 'img', 'aria-label': 'מסילה עם עגלה על ציר' });
     const slider = h('input', { type: 'range', min: 0, max: T, step: 0.01, value: 0, 'aria-label': 'זמן', oninput() { t = +slider.value; pause(); redraw(); } });
     const playBtn = h('button', { type: 'button', class: 'btn primary', onclick() { playing ? pause() : play(); } }, 'הפעל');
-    const speedBtn = h('button', { type: 'button', class: 'btn', onclick() { speed = speed === 1 ? 0.5 : speed === 0.5 ? 2 : 1; speedBtn.textContent = `מהירות הצגה ×${speed}`; } }, 'מהירות הצגה ×1');
+    const speedBtn = h('button', { type: 'button', class: 'btn', onclick() { speed = { 1: 0.5, 0.5: 0.25, 0.25: 2, 2: 1 }[speed]; speedBtn.textContent = `מהירות הצגה ×${speed}`; } }, 'מהירות הצגה ×1');
+    const liveEl = h('div', { class: 'live', 'aria-live': 'off' });
+    const stepBtn = (lab, d, aria) => h('button', { type: 'button', class: 'btn', 'aria-label': aria, onclick() { pause(); t = Math.max(0, Math.min(T, Math.round((t + d) * 1000) / 1000)); redraw(); } }, lab);
     const readT = h('span', { class: 'ltr tval' });
     function ext() {
       const xs = []; models.forEach(({ m }) => { for (let i = 0; i <= 40; i++) xs.push(P.pos(m, T * i / 40)); });
@@ -310,12 +312,13 @@
         }
       });
       slider.value = t; readT.textContent = `t = ${fmt(t, 2)} s`;
+      if (cfg.live) liveEl.innerHTML = cfg.live(t, models, sign);
       cfg.onTime && cfg.onTime(t);
     }
     function tick(now) { if (!playing) return; const dt = (now - last) / 1000; last = now; t = Math.min(T, t + dt * speed); redraw(); if (t >= T) { pause(); cfg.onEnd && cfg.onEnd(); } else raf = requestAnimationFrame(tick); }
     function play() { if (t >= T) t = 0; playing = true; playBtn.textContent = 'עצור'; last = performance.now(); raf = requestAnimationFrame(tick); cfg.onPlay && cfg.onPlay(); }
     function pause() { playing = false; cancelAnimationFrame(raf); playBtn.textContent = t >= T ? 'הפעל שוב' : 'הפעל'; }
-    const el = h('div', { class: 'stage' }, svg, h('div', { class: 'controls' }, playBtn, h('button', { type: 'button', class: 'btn', onclick() { pause(); t = 0; redraw(); } }, 'התחלה'), speedBtn, readT), h('label', { class: 'slider' }, 'גרירת זמן', slider));
+    const el = h('div', { class: 'stage' }, svg, h('div', { class: 'controls' }, playBtn, stepBtn('◀ פריים', -0.1, 'פריים אחורה, 0.1 שניות'), stepBtn('פריים ▶', 0.1, 'פריים קדימה, 0.1 שניות'), h('button', { type: 'button', class: 'btn', onclick() { pause(); t = 0; redraw(); } }, 'איפוס'), speedBtn, readT), h('label', { class: 'slider' }, 'גרירת זמן', slider), cfg.live ? liveEl : null);
     redraw();
     return { el, redraw, play, pause, get t() { return t; }, setT(v) { t = v; redraw(); }, setModels(ms) { models = ms; redraw(); }, setSign(sg) { sign = sg; redraw(); }, get playing() { return playing; }, playBtn, slider,
       setLocked(b) { playBtn.disabled = b; slider.disabled = b; } };
@@ -331,5 +334,14 @@
     return { el: h('label', { class: 'slider' }, h('span', { html: label }), inp, out), input: inp, set(v) { inp.value = v; sync(); } };
   }
 
-  window.Lab = { h, s, ltr, frac, eq, q, fmt, log, Plot, plotWidth, hintLadder, solutionViewer, Predict, Practice, KinGraphs, MotionStage, Slider, range, testMode, units: [], register(u) { this.units.push(u); } };
+  /* מסך מלא להדמיה: מוסיף כפתור שמעביר את הצומת למצב מסך מלא (ו־Escape סוגר) */
+  function withFullscreen(node) {
+    const btn = h('button', { type: 'button', class: 'btn noprint', 'aria-pressed': 'false', onclick() { toggle(); } }, 'מסך מלא');
+    const toggle = () => { const on = !node.classList.contains('sim-full'); node.classList.toggle('sim-full', on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? 'סגירת מסך מלא' : 'מסך מלא'; };
+    node.addEventListener('keydown', e => { if (e.key === 'Escape' && node.classList.contains('sim-full')) toggle(); });
+    node.prepend(h('div', { class: 'controls noprint' }, btn));
+    return node;
+  }
+
+  window.Lab = { withFullscreen, h, s, ltr, frac, eq, q, fmt, log, Plot, plotWidth, hintLadder, solutionViewer, Predict, Practice, KinGraphs, MotionStage, Slider, range, testMode, units: [], register(u) { this.units.push(u); } };
 })();
