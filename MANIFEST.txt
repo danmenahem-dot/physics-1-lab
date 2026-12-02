@@ -1,6 +1,6 @@
 .nojekyll	0
 css/lab.css	17015
-index.html	3306
+index.html	3722
 js/book.js	20489
 js/content-calculus.js	33936
 js/content-dynamics.js	35146
