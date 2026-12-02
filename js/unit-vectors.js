@@ -217,7 +217,7 @@
     }
     root.append(h('div', { class: 'split' }, h('div', {}, svg, h('p', { class: 'note' }, 'גררו את העיגולים (או בחרו ידית ולחצו על החצים במקלדת). הקצוות קופצים בצעדים של חצי מטר.')),
       h('div', {}, h('h3', {}, 'מה לנסות'), ctl, h('div', { class: 'controls' }, presets.map(([t, f]) => h('button', { class: 'btn', type: 'button', onclick() { f(); sync(); } }, t))), read, gate, fb,
-        h('ul', { class: 'note' }, h('li', {}, 'רכיב x הוא ההטלה על ציר x: חיובי ימינה, שלילי שמאלה.'), h('li', {}, 'שימו לב איך רכיבי A − B הם הפרש הרכיבים: x עם x, y עם y.'), h('li', {}, 'הגודל מחושב מהרכיבים: ' + ltr('√(R<sub>x</sub>² + R<sub>y</sub>²)') + '.')))));
+        h('ul', { class: 'note' }, h('li', {}, 'רכיב x הוא ההטלה על ציר x: חיובי ימינה, שלילי שמאלה.'), h('li', {}, 'שימו לב איך רכיבי A − B הם הפרש הרכיבים: x עם x, y עם y.'), h('li', { html: 'הגודל מחושב מהרכיבים: ' + ltr('√(R<sub>x</sub>² + R<sub>y</sub>²)') + '.' })))));
     draw();
   }
 

@@ -65,7 +65,7 @@
       });
       predBox.append(pr.el);
     }
-    root.append(h('div', { class: 'card' }, h('h2', {}, 'משנים פרמטר אחד, חוזים, ומשווים'), h('p', {}, 'התנועה: ' + ltr('x(t) = x<sub>0</sub> + v<sub>0</sub>t + ½at²') + ', עם הפרמטרים x₀ (מיקום התחלתי), v₀ (מהירות התחלתית) ו־a (תאוצה). בחרו פרמטר, קבעו לו ערך חדש, חזו אילו גרפים ישתנו, ואז השוו.'),
+    root.append(h('div', { class: 'card' }, h('h2', {}, 'משנים פרמטר אחד, חוזים, ומשווים'), h('p', { html: 'התנועה: ' + ltr('x(t) = x<sub>0</sub> + v<sub>0</sub>t + ½at²') + ', עם הפרמטרים x₀ (מיקום התחלתי), v₀ (מהירות התחלתית) ו־a (תאוצה). בחרו פרמטר, קבעו לו ערך חדש, חזו אילו גרפים ישתנו, ואז השוו.' }),
       h('div', { class: 'controls' }, h('span', {}, 'פרמטר לשינוי:'), pbtns), sliderBox, info, predBox, result),
       unitsCard(),
       h('div', { class: 'split' }, h('div', {}, stage.el, h('div', { class: 'legend' }, h('span', {}, h('i', { style: { background: 'var(--dim)' } }), 'מקווקו: לפני השינוי'))), graphs.el));
