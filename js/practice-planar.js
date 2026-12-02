@@ -11,7 +11,7 @@
   const sol = (steps, short) => steps.concat([st('פתרון קצר בסגנון מבחן', short, 'במבחן כותבים: צירים, נתונים לכל ציר, משוואה, תנאי פיזיקלי, הצבה, תוצאה ובדיקה.', 'יחידות, סימן וסדר גודל.')]);
   const num = (id, label, unit, answer, extra = {}) => Object.assign({ id, label, unit, answer: r2(answer), tol: Math.max(0.03, Math.abs(answer) * 0.006), short: label, cat: 'planar' }, extra);
   const choice = (id, label, options, answer, extra = {}) => Object.assign({ id, kind: 'choice', label, options, answer, short: label, cat: 'concept' }, extra);
-  const D = 180 / Math.PI;
+  const D = 180 / Math.PI, co = k => (k === 1 ? '' : k);
   const U = { m: '\\ \\mathrm{m}', s: '\\ \\mathrm{s}', ms: '\\ \\mathrm{m/s}', ms2: '\\ \\mathrm{m/s^2}' };
 
   /* ---- 1. שיגור אופקי ---- */
@@ -54,7 +54,7 @@
         fields: [num('T', 'זמן הטיסה', 's', Tt), num('R', 'הטווח', 'm', Rg), num('v', 'גודל מהירות הפגיעה', 'm/s', sp), num('ang', 'זווית הפגיעה מתחת לאופק', '°', ang)],
         solution: sol([st('משוואת נחיתה', T(`0 = ${h0} + ${fmt(v0 * Math.sin(th / D), 2)}\\,t - 4.9\\,t^2`), 'y = 0 בנחיתה', 'משוואה ריבועית'), st('פתרון', T(`T = ${fmt(Tt, 3)}${U.s}`), 'נוסחת השורשים; הפתרון השלילי נפסל', 'T > 0'), st('טווח ומהירות', T(`R = ${fmt(Rg, 2)}${U.m},\\ v = ${fmt(sp, 2)}${U.ms},\\ \\varphi = ${fmt(ang, 1)}^\\circ`), 'פיתגורס על vx ו־vy בנחיתה', 'המהירות גדולה מ־v0 כי הגוף ירד מתחת לגובה השיגור')], `T = ${fmt(Tt, 2)} s.`) });
     }
-    const tq = Math.round(Tt * 0.3 * 10) / 10 || 0.5, pos = P.projPos(p, tq), vel = P.projVel(p, tq), ys = Math.round(Hh * 0.6 * 10) / 10, roots = P.quadRoots(0.5 * g, -v0 * Math.sin(th / D), ys - h0).filter(t => t >= 0);
+    const tq = Math.round(Tt * 0.3 * 10) / 10 || 0.5, pos = P.projPos(p, tq), vel = P.projVel(p, tq), ys = Math.round((h0 + (Hh - h0) * 0.6) * 10) / 10, roots = P.quadRoots(0.5 * g, -v0 * Math.sin(th / D), ys - h0).filter(t => t >= 0);
     return Object.assign(base, { prompt: `קליע משוגר מגובה ${T('h_0 = ' + h0 + U.m)} במהירות ${T('v_0 = ' + v0 + U.ms)} בזווית ${T('\\theta = ' + th + '^\\circ')} (${T('g = ' + g + U.ms2)}). (א) מצאו מקום ומהירות ברגע ${T('t = ' + tq + U.s)}. (ב) באילו שני רגעים הקליע נמצא בגובה ${T('y = ' + ys + U.m)}?`,
       fields: [num('x', 'x ברגע t', 'm', pos[0]), num('y', 'y ברגע t', 'm', pos[1]), num('vy', 'v_y ברגע t', 'm/s', vel[1]), num('t1', 'הרגע המוקדם (עולה)', 's', roots[0]), num('t2', 'הרגע המאוחר (יורד)', 's', roots[roots.length - 1])],
       solution: sol([st('מקום ומהירות', T(`x = ${fmt(pos[0], 2)},\\ y = ${fmt(pos[1], 2)},\\ v_y = ${fmt(vel[1], 2)}`), 'הצבת t במשוואות הצירים', 'סימן v_y מעיד אם עולה או יורד'), st('גובה נתון', T(`${ys} = ${h0} + v_{0y}t - \\tfrac{1}{2}gt^2`), 'משוואה ריבועית ב־t', 'שני פתרונות חיוביים: בעלייה ובירידה'), st('פתרון', T(`t_1 = ${fmt(roots[0], 3)},\\ t_2 = ${fmt(roots[roots.length - 1], 3)}`), 'נוסחת השורשים', 'סכום הזמנים = 2·t_שיא')], `t1 = ${fmt(roots[0], 2)}, t2 = ${fmt(roots[roots.length - 1], 2)}.`) });
@@ -111,7 +111,7 @@
     }
     if (level === 2) {
       const rr = ri(r, 20, 120), am = pick(r, [2, 3, 4, 5]), v = Math.sqrt(am * rr);
-      return Object.assign(base, { prompt: `בעיקול ברדיוס ${T('r = ' + rr + U.m)} מותר להגיע לתאוצה רדיאלית של לכל היותר ${T('a_{max} = ' + am + U.ms2)}. (א) מהי המהירות המקסימלית בעיקול? (ב) ברגע שהמכונית במהירות זו היא גם מאיצה בתאוצה משיקית ${T('a_t = ' + am + U.ms2)}. מהי התאוצה הכוללת, ובאיזו זווית היא נמצאת ביחס למשיק (למהירות)?`,
+      return Object.assign(base, { prompt: `בעיקול ברדיוס ${T('r = ' + rr + U.m)} מותר להגיע לתאוצה רדיאלית לכל היותר ${T('a_{max} = ' + am + U.ms2)}. (א) מהי המהירות המקסימלית בעיקול? (ב) ברגע שהמכונית במהירות זו היא גם מאיצה בתאוצה משיקית ${T('a_t = ' + am + U.ms2)}. מהי התאוצה הכוללת, ובאיזו זווית היא נמצאת ביחס למשיק (למהירות)?`,
         fields: [num('v', 'מהירות מקסימלית', 'm/s', v), num('a', 'התאוצה הכוללת', 'm/s²', am * Math.SQRT2), num('ang', 'הזווית בין התאוצה הכוללת למשיק', '°', 45)],
         solution: sol([st('מהירות', T(String.raw`v = \sqrt{a_{max} r} = ${fmt(v, 2)}${U.ms}`), 'a = v²/r מבודדים את v', 'חיובי'), st('תאוצה כוללת', T(String.raw`a = \sqrt{a_r^2 + a_t^2} = ${fmt(am * Math.SQRT2, 2)}${U.ms2}`), 'רכיבים מאונכים', 'גדולה מכל רכיב'), st('זווית', T(String.raw`\tan\psi = a_r/a_t = 1 \Rightarrow \psi = 45^\circ`), 'שני הרכיבים שווים', '45° בדיוק')], `v = ${fmt(v, 2)} m/s.`) });
     }
@@ -156,7 +156,7 @@
     const a1 = ri(r, 1, 5), b1 = ri(r, 1, 6), c1 = ri(r, 1, 3), t0 = ri(r, 1, 3);
     if (level <= 1) {
       const rx = t => a1 * t + (level ? c1 * t * t : 0), ry = t => b1 * t - c1 * t * t, vx = level ? a1 + 2 * c1 * t0 : a1, vy = b1 - 2 * c1 * t0, ax = level ? 2 * c1 : 0, ay = -2 * c1;
-      return Object.assign(base, { prompt: `וקטור המקום של גוף: ${T(`\\vec r(t) = (${level ? `${a1}t + ${c1}t^2` : a1 + 't'},\\ ${b1}t - ${c1}t^2)\\ \\mathrm{m}`)}. מצאו ברגע ${T('t = ' + t0 + U.s)} את המהירות (רכיבים וגודל) ואת התאוצה.`,
+      return Object.assign(base, { prompt: `וקטור המקום של גוף: ${T(`\\vec r(t) = (${level ? `${a1}t + ${co(c1)}t^2` : a1 + 't'},\\ ${co(b1)}t - ${co(c1)}t^2)\\ \\mathrm{m}`)}. מצאו ברגע ${T('t = ' + t0 + U.s)} את המהירות (רכיבים וגודל) ואת התאוצה.`,
         fields: [num('vx', 'v_x', 'm/s', vx), num('vy', 'v_y', 'm/s', vy), num('v', 'גודל המהירות', 'm/s', Math.hypot(vx, vy)), num('ay', 'a_y', 'm/s²', ay)],
         solution: sol([st('גוזרים', T(`v_x = ${level ? `${a1} + ${2 * c1}t` : a1},\\ v_y = ${b1} - ${2 * c1}t`), 'נגזרת כל רכיב', 'יחידות m/s'), st('מציבים', T(`v_x = ${vx},\\ v_y = ${vy},\\ |\\vec v| = ${fmt(Math.hypot(vx, vy), 2)}`), 'הצבת t', 'פיתגורס'), st('תאוצה', T(`\\vec a = (${ax},\\ ${ay})${U.ms2}`), 'גוזרים שוב', 'קבועה')], `|v| = ${fmt(Math.hypot(vx, vy), 2)} m/s.`) });
     }
@@ -168,7 +168,7 @@
         solution: sol([st('מהירות', T(`v = v_0 + at = (${vx},\\ ${vy})`), 'אינטגרציה של a עם תנאי התחלה', 'יחידות'), st('מקום', T(`r = r_0 + v_0t + \\tfrac{1}{2}at^2 = (${x},\\ ${y})`), 'אינטגרציה נוספת', 'בדיקה: נגזרת נותנת v')], `r = (${x}, ${y}) m.`) });
     }
     const k = ri(r, 1, 3), tt = 5 / (2 * k), ymax = 5 * tt - k * tt * tt;
-    return Object.assign(base, { prompt: `${T(`\\vec r(t) = (${a1 + 1}t,\\ 5t - ${k}t^2)\\ \\mathrm{m}`)}. (א) מתי המהירות אופקית (${T('v_y = 0')})? (ב) מהו הגובה ${T('y')} אז? (ג) מה גודל המהירות באותו רגע?`,
+    return Object.assign(base, { prompt: `${T(`\\vec r(t) = (${a1 + 1}t,\\ 5t - ${co(k)}t^2)\\ \\mathrm{m}`)}. (א) מתי המהירות אופקית (${T('v_y = 0')})? (ב) מהו הגובה ${T('y')} אז? (ג) מה גודל המהירות באותו רגע?`,
       fields: [num('t', 'רגע המהירות האופקית', 's', tt), num('y', 'y באותו רגע', 'm', ymax), num('v', 'גודל המהירות', 'm/s', a1 + 1)],
       solution: sol([st('מהירות', T(`v_y = 5 - ${2 * k}t`), 'נגזרת y', 'v_y = 0 בשיא'), st('רגע ושיא', T(`t = ${fmt(tt, 3)}${U.s},\\ y = ${fmt(ymax, 3)}${U.m}`), 'הצבה', 'שיא'), st('מהירות בשיא', T(`|\\vec v| = v_x = ${a1 + 1}${U.ms}`), 'רק הרכיב האופקי נשאר', 'שווה ל־v_x')], `t = ${fmt(tt, 2)} s.`) });
   }

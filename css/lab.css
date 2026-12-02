@@ -43,6 +43,7 @@ p{margin:.5em 0}
 svg{direction:ltr;max-width:100%;height:auto;display:block;touch-action:manipulation}
 .plot,.track,.vsvg{background:#10161f;border:1px solid var(--line);border-radius:12px;margin:8px 0}
 svg text{font-family:var(--font);fill:var(--ink)}
+.katex svg{max-width:none}
 .tick{font-size:12.5px;fill:var(--dim)}.axlabel{font-size:14px;fill:var(--dim);font-weight:600}.lbl{font-size:14px;font-weight:700;fill:var(--hl)}
 .grid{stroke:#1d2735;stroke-width:1}.axis0{stroke:#6b7b93;stroke-width:1.6}
 .curve,.cx,.cv,.ca{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -59,6 +60,7 @@ svg text{font-family:var(--font);fill:var(--ink)}
 .comp{stroke-width:2;stroke-dasharray:4 4;fill:none}
 .slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
 .slider input{width:100%;min-width:90px}.sval,.tval{min-width:5.5em;text-align:center}
+@media (max-width:520px){.slider{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.slider input{min-width:0;grid-column:1/-1;order:3}.sval,.tval{min-width:0;white-space:normal}.split>*{min-width:0}table.tbl{display:block;max-width:100%;overflow-x:auto}}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
 .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
 .readout div{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem}

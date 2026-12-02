@@ -20,7 +20,8 @@
   const H = t => {
     const parts = [];
     const s = String(t).replace(/\$([^$\s][^$]*)\$/g, (m, x) => { parts.push(Lab.M.tex(x, false)); return '\u0001' + (parts.length - 1) + '\u0002'; });
-    return SUBR(s).replace(/\u0001(\d+)\u0002/g, (m, i) => parts[+i]);
+    const s2 = Lab.M.auto(s, x => { parts.push(x); return '\u0001' + (parts.length - 1) + '\u0002'; });
+    return SUBR(s2).replace(/\u0001(\d+)\u0002/g, (m, i) => parts[+i]);
   };
   Lab.H = H;
   function blocks(list) {
