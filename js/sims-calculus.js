@@ -30,6 +30,7 @@
     return { el, draw, get t() { return t; }, setT(v) { t = v; draw(); }, pause };
   }
 
+  Lab.player = player;   // לשימוש חוזר בהדמיות של יחידות אחרות
   /* ---------- 1. שרשרת הגזירה x → v → a ---------- */
   Lab.sims.diffChain = () => {
     const T = 4; let m = { x0: 2, v0: 6, a0: -4, j: 0 };

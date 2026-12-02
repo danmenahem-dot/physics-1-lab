@@ -270,7 +270,55 @@
     return [...new Set([(-b - r) / (2 * a), (-b + r) / (2 * a)].map(t => Math.round(t * 1e9) / 1e9))].sort((p, q) => p - q).filter(t => t >= -EPS);
   }
 
+  /* ---------- יחידה 3: תנועה במישור (בליסטית, מעגלית, יחסית) ---------- */
+  const D2R = Math.PI / 180;
+  /* p = { v0, th (מעלות), h0, g } ; ציר y חיובי למעלה, g חיובי */
+  const projPos = (p, t) => [p.v0 * Math.cos(p.th * D2R) * t, p.h0 + p.v0 * Math.sin(p.th * D2R) * t - 0.5 * p.g * t * t];
+  const projVel = (p, t) => [p.v0 * Math.cos(p.th * D2R), p.v0 * Math.sin(p.th * D2R) - p.g * t];
+  const projSpeed = (p, t) => Math.hypot(...projVel(p, t));
+  const projApexTime = p => Math.max(0, p.v0 * Math.sin(p.th * D2R) / p.g);
+  const projApexHeight = p => p.h0 + Math.pow(p.v0 * Math.sin(p.th * D2R), 2) / (2 * p.g);
+  /* זמן הגעה לגובה y: השורש החיובי הגדול (זמן נחיתה כש־y = 0) */
+  function projTimeAtY(p, y) {
+    const vy = p.v0 * Math.sin(p.th * D2R), r = quadRoots(0.5 * p.g, -vy, y - p.h0).filter(t => t >= -EPS);
+    return r.length ? r[r.length - 1] : null;
+  }
+  const projFlightTime = p => projTimeAtY(p, 0);
+  const projRange = p => { const T = projFlightTime(p); return T === null ? null : p.v0 * Math.cos(p.th * D2R) * T; };
+  const projTrajY = (p, x) => { const c = Math.cos(p.th * D2R); return p.h0 + x * Math.tan(p.th * D2R) - p.g * x * x / (2 * p.v0 * p.v0 * c * c); };
+  /* זווית פגיעה ביחס לאופק (מעלות, חיובית כלפי מטה) */
+  const projImpactAngle = p => { const T = projFlightTime(p); if (T === null) return null; const v = projVel(p, T); return Math.atan2(-v[1], v[0]) / D2R; };
+  /* זוויות שיגור (מעלות) שפוגעות בנקודה (X, Y) במהירות v0; מערך ריק אם אין */
+  function anglesToHit(v0, X, Y, g, h0 = 0) {
+    const K = g * X * X / (2 * v0 * v0);
+    const d = X * X - 4 * K * ((Y - h0) + K); if (d < -EPS) return [];
+    const r = Math.sqrt(Math.max(0, d));
+    return [...new Set([(X - r) / (2 * K), (X + r) / (2 * K)].map(v => Math.round(Math.atan(v) / D2R * 1e6) / 1e6))].sort((a, b) => a - b);
+  }
+  /* מהירות שיגור הנדרשת בזווית נתונה כדי לפגוע ב־(X, Y); null אם בלתי אפשרי */
+  function speedToHit(thDeg, X, Y, g, h0 = 0) {
+    const c = Math.cos(thDeg * D2R), den = 2 * c * c * (X * Math.tan(thDeg * D2R) - (Y - h0));
+    if (den <= EPS) return null; return Math.sqrt(g * X * X / den);
+  }
+  /* תנועה מעגלית: ω(t) = ω0 + αt ; r רדיוס */
+  const circOmega = (c, t) => c.w0 + c.alpha * t;
+  const circAngle = (c, t) => c.th0 + c.w0 * t + 0.5 * c.alpha * t * t;
+  const circSpeed = (c, t) => circOmega(c, t) * c.r;
+  const circAr = (c, t) => Math.pow(circOmega(c, t), 2) * c.r;
+  const circAt = c => c.alpha * c.r;
+  const circAcc = (c, t) => Math.hypot(circAr(c, t), circAt(c));
+  const circPos = (c, t) => [c.r * Math.cos(circAngle(c, t)), c.r * Math.sin(circAngle(c, t))];
+  const circPeriod = (v, r) => 2 * Math.PI * r / v;
+  /* חציית נהר: סירה במהירות vb יחסית למים, זרם u, רוחב W */
+  function riverCross(vb, u, W) {
+    const perp = { T: W / vb, drift: u * W / vb, vGround: Math.hypot(vb, u) };
+    const straight = vb > u ? { T: W / Math.sqrt(vb * vb - u * u), headUpstreamDeg: Math.asin(u / vb) / D2R, vGround: Math.sqrt(vb * vb - u * u) } : null;
+    return { perp, straight };
+  }
+
   return {
+    projPos, projVel, projSpeed, projApexTime, projApexHeight, projTimeAtY, projFlightTime, projRange, projTrajY, projImpactAngle, anglesToHit, speedToHit,
+    circOmega, circAngle, circSpeed, circAr, circAt, circAcc, circPos, circPeriod, riverCross,
     riemann, deriv, posJ, velJ, accJ, velZerosJ, quadRoots,
     EPS, G, meetTimes, pwArea, pwSlope, MINUS, fmt, parseNum, pos, vel, turnTime, turnInside, displacement, distance, avgVel, avgSpeed, secant,
     signedAreas, stopAccel, reversalThreshold, reverses, mag, quadrant, angleDeg, refAngle, angleFromRef, sub1D,
