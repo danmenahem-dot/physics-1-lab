@@ -24,9 +24,10 @@
   const s = (tag, props, ...kids) => build(document.createElementNS(SVGNS, tag), props, kids);
 
   /* ---------- HTML של נוסחאות ---------- */
-  const ltr = t => `<span class="ltr">${t}</span>`;
-  const frac = (n, d) => `<span class="frac"><span class="n">${n}</span><span class="d">${d}</span></span>`;
-  const eq = (...lines) => `<div class="eq">${lines.flat().map(l => `<div>${l}</div>`).join('')}</div>`;
+  const MM = () => (window.Lab && window.Lab.M && window.Lab.M.ok ? window.Lab.M : null);
+  const ltr = t => (MM() ? MM().inline(t) : `<span class="ltr">${t}</span>`);
+  const frac = (n, d) => (MM() ? `(${n})/(${d})` : `<span class="frac"><span class="n">${n}</span><span class="d">${d}</span></span>`);
+  const eq = (...lines) => `<div class="eq">${lines.flat().map(l => (MM() ? MM().display(l) : `<div>${l}</div>`)).join("")}</div>`;
   const q = (v, u, d = 2) => ltr(`${P.fmt(v, d)}&nbsp;${u}`);
   const fmt = P.fmt;
 

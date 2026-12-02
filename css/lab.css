@@ -102,7 +102,8 @@ footer{max-width:1180px;margin:30px auto;padding:0 18px;color:var(--dim);font-si
 .toc{position:sticky;top:62px;max-height:calc(100vh - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.82rem}
 .toc a{display:block;color:var(--dim);text-decoration:none;padding:3px 0}.toc a:hover{color:var(--ink)}
 .toc b{display:block;color:var(--hl);margin-bottom:4px}
-@media(max-width:860px){.book{grid-template-columns:1fr}.toc{position:static;max-height:none}}
+.book>*{min-width:0}.mx .katex,.mx .katex-html{white-space:normal}.mx{max-width:100%}.mxd{overflow-x:auto;overflow-y:hidden;max-width:100%}
+@media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}}
 .prose{max-width:46rem}
 .prose h2{border-top:1px solid var(--line);padding-top:.7em;margin-top:1.4em}
 .prose ul,.prose ol{padding-inline-start:1.3em}.prose li{margin:.25em 0}
@@ -155,3 +156,13 @@ figure.diag figcaption{font-size:.82rem;color:var(--dim);text-align:center;margi
 .diag .fp{fill:var(--pos);fill-opacity:.35}.diag .fn{fill:var(--neg);fill-opacity:.35}
 .diag text{fill:var(--ink);font-size:13px;font-family:inherit}.diag .dm{fill:var(--dim)}
 @media print{.nb-chapter{break-before:page}.nb-chapter:first-child{break-before:auto}.ipad-sheet{line-height:2.6}figure.diag{break-inside:avoid}}
+
+/* מתמטיקה (KaTeX): תמיד LTR בתוך עברית RTL */
+.mx{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mx .katex{font-size:1.05em}
+.mxd{direction:ltr;unicode-bidi:isolate;margin:.45em 0;overflow-x:auto;overflow-y:hidden;text-align:center}
+.mxd .katex-display{margin:.25em 0}
+.mxd.old{font-family:var(--math,inherit)}
+.eq .mxd{padding:.1em 0}
+.katex .katex-mathml{display:none}
+@media print{.mxd{overflow:visible}}
