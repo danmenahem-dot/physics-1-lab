@@ -48,7 +48,8 @@
     return s.trim();
   }
 
-  const BASE = { throwOnError: false, strict: false, trust: false, output: 'htmlAndMathml' };
+  const BASE = { throwOnError: false, strict: false, trust: false, output: 'htmlAndMathml',
+    macros: { '\\chg': '\\textcolor{d97706}{#1}', '\\sbs': '\\textcolor{2563eb}{#1}', '\\cnl': '\\textcolor{7c3aed}{\\cancel{#1}}', '\\R': '\\mathbb{R}' } };
   function render(t, disp) {
     if (!K) return null;
     try { return K.renderToString(t, Object.assign({ displayMode: !!disp }, BASE)); } catch (e) { return null; }

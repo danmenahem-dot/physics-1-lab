@@ -166,3 +166,20 @@ figure.diag figcaption{font-size:.82rem;color:var(--dim);text-align:center;margi
 .eq .mxd{padding:.1em 0}
 .katex .katex-mathml{display:none}
 @media print{.mxd{overflow:visible}}
+
+/* ---- רכיב הפיתוח האלגברי ---- */
+.deriv{margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.dtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.dtop h4{margin:0}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap}.dtabs .tg.on{background:var(--hl);color:#fff;border-color:var(--hl)}
+.dstep{border-inline-start:5px solid var(--line);padding:6px 12px;margin:10px 0;border-radius:6px}
+.dhead{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--dim)}
+.dn{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700}
+.dk{font-weight:700}.dsay{margin:.35em 0}
+.k-general{border-color:#2563eb}.k-def{border-color:#0d9488}.k-law{border-color:#b45309;background:rgba(180,83,9,.06)}
+.k-subst{border-color:#7c3aed}.k-algebra{border-color:#64748b}.k-result{border-color:#15803d;background:rgba(21,128,61,.07)}.k-units{border-color:#be185d}.k-data,.k-sketch{border-color:#0891b2}
+.dbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.why-d{margin:4px 0 2px;font-size:.92rem}.why-d summary{cursor:pointer;color:var(--hl);font-weight:700;min-height:32px}
+.why-d[open]{background:rgba(120,120,120,.08);border-radius:8px;padding:4px 10px}
+.why-mid{margin:4px 0}.why-ex{border-inline-start:3px solid #d97706;padding-inline-start:8px}
+.mxd.boxed .katex{font-size:1.15em}
+@media print{.dtabs,.dbar{display:none!important}.why-d{display:block}}

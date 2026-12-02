@@ -15,7 +15,13 @@
   /* ---------- רינדור בלוקים ---------- */
   const BOX = { def: 'הגדרה', law: 'חוק', assume: 'הנחה / תנאי', model: 'מודל', ident: 'זהות מתמטית', concl: 'מסקנה', warn: 'שימו לב: טעות נפוצה', ex: 'דוגמה', cmp: 'השוואה', why: 'למה צריך את זה?', real: 'מהעולם האמיתי' };
   /* A_x → A עם תחתון x (אינדקס תחתון בכתיב הקורס) */
-  const H = t => String(t).replace(/([A-Za-zαθφ])_([A-Za-z0-9א-ת]+)/g, '$1<sub>$2</sub>');
+  const SUBR = t => String(t).replace(/([A-Za-zαθφ])_([A-Za-z0-9א-ת]+)/g, '$1<sub>$2</sub>');
+  /* $...$ = נוסחת LaTeX בתוך משפט (מוחזקת בצד כדי שלא תעבור המרת אינדקסים) */
+  const H = t => {
+    const parts = [];
+    const s = String(t).replace(/\$([^$\s][^$]*)\$/g, (m, x) => { parts.push(Lab.M.tex(x, false)); return '\u0001' + (parts.length - 1) + '\u0002'; });
+    return SUBR(s).replace(/\u0001(\d+)\u0002/g, (m, i) => parts[+i]);
+  };
   Lab.H = H;
   function blocks(list) {
     const frag = document.createDocumentFragment();
@@ -29,6 +35,8 @@
       else if (b.box) frag.append(h('div', { class: `box ${b.box}` }, h('div', { class: 'k' }, b.title || BOX[b.box] || ''), blocks([].concat(b.body))));
       else if (b.check) frag.append(h('div', { class: 'checkq' }, h('p', { html: H('<b>בדיקת הבנה.</b> ' + b.check.q) }), h('details', {}, h('summary', {}, 'הצגת תשובה אחרי ניסיון'), h('div', { html: H(b.check.a) }))));
       else if (b.sim) { const mk = Lab.sims[b.sim]; frag.append(h('div', { class: 'card simslot', 'data-sim': b.sim }, mk ? mk() : h('p', { class: 'note' }, 'הדמיה לא זמינה: ' + b.sim))); }
+      else if (b.tex) { const a = [].concat(b.tex), t = a.length > 1 || /&/.test(a[0]) ? `\\begin{aligned}${a.join('\\\\')}\\end{aligned}` : a[0]; frag.append(h('div', { html: b.boxed ? Lab.M.boxed(t) : Lab.M.tex(t, true) })); }
+      else if (b.deriv) frag.append(Lab.Derivation(b.deriv));
       else if (b.html) frag.append(h('div', { html: H(b.html) }));
     }
     return frag;
