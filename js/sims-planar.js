@@ -40,7 +40,7 @@
       playerBox.innerHTML = ''; pl = Lab.player(Tmax, draw, 0.1); playerBox.append(pl.el); pl.setT(keep);
     };
     sl.v0 = Slider('מהירות שיגור <i>v</i><sub>0</sub>', 1, 50, 0.5, p.v0, v => { p.v0 = v; restart(); }, 'm/s');
-    sl.th = Slider('זווית שיגור θ', 0, 90, 1, p.th, v => { p.th = v; restart(); }, '°');
+    sl.th = Slider('זווית שיגור θ', 0, 90, 0.1, p.th, v => { p.th = v; restart(); }, '°');
     sl.h0 = Slider('גובה התחלתי <i>h</i><sub>0</sub>', 0, 40, 1, p.h0, v => { p.h0 = v; restart(); }, 'm');
     sl.g = Slider('תאוצת הכובד <i>g</i>', 1.6, 25, 0.1, p.g, v => { p.g = v; restart(); }, 'm/s²');
     sl.X = Slider('מיקום היעד, אופקי <i>X</i>', 0, 150, 1, tgt.X, v => { tgt.X = v; restart(); }, 'm');
@@ -79,13 +79,13 @@
         ['מהירות', tx(`\\vec{v} = (${sgn(vel[0], 1)},\\ ${sgn(vel[1], 1)})\\ \\mathrm{m/s},\\quad |\\vec{v}| = ${fmt(Math.hypot(...vel), 1)}\\ \\mathrm{m/s}`)],
         ['תאוצה', tx(`\\vec{a} = (0,\\ -${fmt(p.g, 1)})\\ \\mathrm{m/s^2}`)],
         ['זמן טיסה', T ? tx(`T = ${fmt(T, 2)}\\ \\mathrm{s}`) : '—'], ['טווח', T ? tx(`R = ${fmt(R, 1)}\\ \\mathrm{m}`) : '—'], ['גובה מקסימלי', tx(`H = ${fmt(Hh, 1)}\\ \\mathrm{m}`)],
-        ['היעד', best < 1 ? `פגיעה (מרחק מינימלי ${fmt(best, 2)} m ברגע ${fmt(bt, 2)} s)` : `החטאה: מרחק מינימלי ${fmt(best, 1)} m`],
+        ['היעד', best < 1 ? `פגיעה (מרחק מינימלי ${fmt(best, 2)} m ברגע ${fmt(bt, 2)} s; נחשב פגיעה כשהמרחק קטן מ־1 m)` : `החטאה: מרחק מינימלי ${fmt(best, 1)} m (פגיעה = מרחק קטן מ־1 m)`],
       ]);
       const ang = P.anglesToHit(p.v0, tgt.X, tgt.Y, p.g, p.h0), vNeed = P.speedToHit(p.th, tgt.X, tgt.Y, p.g, p.h0);
       inv.innerHTML = '';
       inv.append(h('p', { class: 'note', html: '<b>שאלות הפוכות על אותו יעד:</b>' }));
       if (!ang.length) inv.append(h('p', { class: 'note' }, 'במהירות הנוכחית אין זווית שפוגעת ביעד: הוא מחוץ לטווח. הגדילו את v₀.'));
-      else inv.append(h('div', { class: 'chips' }, ang.map(a => h('button', { type: 'button', class: 'chip', onclick() { p.th = a; sl.th.set(Math.round(a * 10) / 10); restart(); } }, `זווית פוגעת: ${fmt(a, 1)}° (לחצו לקביעה)`))));
+      else inv.append(h('div', { class: 'chips' }, ang.map(a => h('button', { type: 'button', class: 'chip', onclick() { p.th = Math.round(a * 10) / 10; sl.th.set(p.th); restart(); } }, `זווית פוגעת: ${fmt(a, 1)}° (לחצו לקביעה)`))));
       const vtxt = vNeed == null ? 'בזווית הנוכחית אין מהירות שפוגעת ביעד (היעד מעל המסלול האפשרי).' : `בזווית ${fmt(p.th, 0)}° הפגיעה דורשת ${tx(`v_0 = ${fmt(vNeed, 2)}\\ \\mathrm{m/s}`)}.`;
       const vp = h('p', { class: 'note' }); vp.innerHTML = vtxt; inv.append(vp);
       if (vNeed != null) inv.append(h('button', { type: 'button', class: 'btn', onclick() { p.v0 = Math.min(50, Math.max(1, Math.round(vNeed * 2) / 2)); sl.v0.set(p.v0); restart(); } }, 'קבע את המהירות הנדרשת (מעוגל ל־0.5)'));

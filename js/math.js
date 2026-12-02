@@ -67,14 +67,16 @@
     if (!K) return null;
     try { return K.renderToString(t, Object.assign({ displayMode: !!disp }, BASE)); } catch (e) { return null; }
   }
+  /* תחביר מפורש: מחרוזת שמתחילה ב־"@tex " עוברת כמו שהיא ל־KaTeX, בלי היוריסטיקות ההמרה */
+  const explicit = s => (typeof s === "string" && s.startsWith("@tex ") ? s.slice(5) : toTex(s));
   const old = t => `<span class="ltr">${t}</span>`;
   function inline(src) {
-    const t = toTex(src), out = t == null ? null : render(t, false);
+    const t = explicit(src), out = t == null ? null : render(t, false);
     if (out == null || /katex-error/.test(out)) { fails.push(String(src).slice(0, 80)); return old(src); }
     return `<!--s:${encodeURIComponent(src)}--><span class="mx${t.length > 36 ? ' long' : ''}">${out}</span><!--e-->`;
   }
   function display(src, cls) {
-    const t = toTex(src), out = t == null ? null : render(t, true);
+    const t = explicit(src), out = t == null ? null : render(t, true);
     if (out == null || /katex-error/.test(out)) { fails.push(String(src).slice(0, 80)); return `<div class="mxd old">${src}</div>`; }
     return `<div class="mxd ${cls || ''}">${out}</div>`;
   }

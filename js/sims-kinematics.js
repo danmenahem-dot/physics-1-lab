@@ -54,12 +54,13 @@
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'track', role: 'img', 'aria-label': 'זריקה אנכית' });
     const graphs = KinGraphs(1), info = h('div', { class: 'readout' }), host = h('div', {});
     const model = () => ({ x0: y0, v0, a: -P.G });
-    const landing = () => { const r = P.meetTimes(model(), { x0: 0, v0: 0, a: 0 }); return Array.isArray(r) && r.length ? r[r.length - 1] : null; };
-    const Tend = () => Math.max(1, Math.ceil((landing() || 3) * 10) / 10);
+    /* זמן פגיעה: השורש הלא־שלילי הראשון של y0 + v0·t − ½g·t² = 0 (y0 ≥ 0, לכן זה השורש הגדול) */
+    const landing = () => Math.max(0, (v0 + Math.sqrt(v0 * v0 + 2 * P.G * y0)) / P.G);
+    const Tend = () => Math.max(0.2, landing());
     const yMax = () => { const m = model(), tt = P.turnTime(m); return Math.max(y0, tt !== null && tt > 0 ? P.pos(m, tt) : y0, 5); };
     let an, KG = KinGraphs(Tend());
     function frame(t) {
-      const m = model(), top = yMax() * 1.1, Y = y => H - 24 - (y / top) * (H - 48), tL = landing(), tt = P.turnTime(m), tc = tL === null ? t : Math.min(t, tL);
+      const m = model(), top = yMax() * 1.1, Y = y => H - 24 - (y / top) * (H - 48), tL = landing(), tt = P.turnTime(m), tc = Math.min(t, tL);
       svg.innerHTML = '';
       svg.append(s('line', { x1: 30, x2: W - 30, y1: Y(0), y2: Y(0), class: 'axis0' }), s('text', { x: W - 32, y: Y(0) + 16, class: 'axlabel', 'text-anchor': 'end' }, 'y = 0 (הקרקע)'));
       const cy = Math.max(0, P.pos(m, tc));
@@ -68,9 +69,9 @@
       if (Math.abs(len) > 8) svg.append(s('line', { x1: W / 2 + 26, x2: W / 2 + 26, y1: Y(cy), y2: Y(cy) - len, stroke: '#55aaff', 'stroke-width': 3 }), s('polygon', { points: `${W / 2 + 26},${Y(cy) - len} ${W / 2 + 20},${Y(cy) - len + Math.sign(len) * 10} ${W / 2 + 32},${Y(cy) - len + Math.sign(len) * 10}`, fill: '#55aaff' }));
       svg.append(s('text', { x: 10, y: 16, class: 'axlabel' }, 'y חיובי כלפי מעלה'));
       if (tt !== null && tt > 0 && (tL === null || tt < tL)) svg.append(s('line', { x1: W / 2 - 40, x2: W / 2 + 40, y1: Y(P.pos(m, tt)), y2: Y(P.pos(m, tt)), stroke: '#ffd75e', 'stroke-dasharray': '5 4' }));
-      KG.draw([{ m, cls: 'main' }], t, {});
-      info.innerHTML = row('y(t)', ltr(`${fmt(y0, 1)} + ${fmt(v0, 1)}t − 4.9t² = ${fmt(P.pos(m, t), 2)} m`)) + row('v(t)', ltr(`${fmt(v0, 1)} − 9.8t = ${fmt(P.vel(m, t), 2)} m/s`)) + row('a', ltr('−9.8 m/s² (תמיד, גם בעלייה)')) +
-        row('שיא (v=0)', tt !== null && tt > 0 ? `t = ${fmt(tt, 2)} s, y = ${fmt(P.pos(m, tt), 2)} m` : 'אין שיא אחרי t=0') + row('פגיעה בקרקע', tL === null ? 'לא חוזרת' : `t = ${fmt(tL, 2)} s, v = ${fmt(P.vel(m, tL), 2)} m/s`);
+      KG.draw([{ m, cls: 'main' }], tc, { posLabel: 'y (m)' });
+      info.innerHTML = row('t', ltr(`${fmt(tc, 2)} s`) + (t > tL ? ' (פגיעה בקרקע, החישוב נעצר)' : '')) + row('y(t)', ltr(`${fmt(y0, 1)} + ${fmt(v0, 1)}t − 4.9t² = ${fmt(Math.max(0, P.pos(m, tc)), 2)} m`)) + row('v(t)', ltr(`${fmt(v0, 1)} − 9.8t = ${fmt(P.vel(m, tc), 2)} m/s`)) + row('a', ltr('−9.8 m/s² (תמיד, גם בעלייה)')) +
+        row('שיא (v=0)', tt !== null && tt > 0 ? `t = ${fmt(tt, 2)} s, y = ${fmt(P.pos(m, tt), 2)} m` : 'אין שיא אחרי t=0') + row('פגיעה בקרקע', `t = ${fmt(tL, 2)} s, v = ${fmt(P.vel(m, tL), 2)} m/s`);
     }
     function reset() { an && an.pause(); KG = KinGraphs(Tend()); an = animator(Tend(), frame); host.innerHTML = ''; host.append(an.el, KG.el); an.draw(); }
     const s1 = Slider('גובה התחלתי y₀', 0, 40, 1, y0, v => { y0 = v; reset(); }, 'm'), s2 = Slider('מהירות התחלתית v₀ (חיובי כלפי מעלה)', -10, 25, 0.5, v0, v => { v0 = v; reset(); }, 'm/s');

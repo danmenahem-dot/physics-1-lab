@@ -252,7 +252,7 @@
       const xs = [], vs = [], as = [];
       models.forEach(({ m }) => { for (let i = 0; i <= 40; i++) { const tt = T * i / 40; xs.push(sg * P.pos(m, tt)); vs.push(sg * P.vel(m, tt)); } as.push(sg * m.a); });
       const defs = [
-        { key: 'x', lab: 'x (m)', arie: 'גרף מיקום כפונקציה של הזמן', ys: range(xs), fn: m => tt => sg * P.pos(m, tt), cls: 'cx' },
+        { key: 'x', lab: o.posLabel || 'x (m)', arie: 'גרף מיקום כפונקציה של הזמן', ys: range(xs), fn: m => tt => sg * P.pos(m, tt), cls: 'cx' },
         { key: 'v', lab: 'v (m/s)', arie: 'גרף מהירות כפונקציה של הזמן', ys: range(vs.concat(0)), fn: m => tt => sg * P.vel(m, tt), cls: 'cv' },
         { key: 'a', lab: 'a (m/s²)', arie: 'גרף תאוצה כפונקציה של הזמן', ys: range(as.concat(0), 0.25, 4), fn: m => () => sg * m.a, cls: 'ca' },
       ];
@@ -322,7 +322,7 @@
     const el = h('div', { class: 'stage' }, svg, h('div', { class: 'controls' }, playBtn, stepBtn('◀ פריים', -0.1, 'פריים אחורה, 0.1 שניות'), stepBtn('פריים ▶', 0.1, 'פריים קדימה, 0.1 שניות'), h('button', { type: 'button', class: 'btn', onclick() { pause(); t = 0; redraw(); } }, 'איפוס'), speedBtn, readT), h('label', { class: 'slider' }, 'גרירת זמן', slider), cfg.live ? liveEl : null);
     redraw();
     return { el, redraw, play, pause, get t() { return t; }, setT(v) { t = v; redraw(); }, setModels(ms) { models = ms; redraw(); }, setSign(sg) { sign = sg; redraw(); }, get playing() { return playing; }, playBtn, slider,
-      setLocked(b) { playBtn.disabled = b; slider.disabled = b; } };
+      setLocked(b) { playBtn.disabled = b; slider.disabled = b; el.querySelectorAll('.controls button, .controls input').forEach(c => { c.disabled = b; }); } };
   }
 
   /* ---------- שורת סליידר ---------- */

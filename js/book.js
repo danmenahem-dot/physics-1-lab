@@ -128,7 +128,7 @@
     const input = h('input', { class: 'srch', type: 'search', placeholder: 'חיפוש לפי נוסחה, מושג או פרק', 'aria-label': 'חיפוש נוסחה', value: q0 || '' });
     const card = (f, hit) => {
       const lines = [h('div', { class: 'nm' }, f.name, ' ', h('span', { class: 'meta' }, `· ${f.chapter}`)), h('div', { html: H(Lab.eq(f.eq)) })];
-      if (!compact) lines.push(h('div', { class: 'meta', html: H(`<b>משמעות:</b> ${f.meaning}<br><b>משתנים ויחידות:</b> ${f.vars}<br><b>תנאים:</b> ${f.cond}<br><b>לא להשתמש כש:</b> ${f.not}<br><b>קשרים:</b> ${f.rel}<br><b>דוגמה קצרה:</b> ${f.ex}`) }),
+      if (!compact) lines.push(h('div', { class: 'meta', html: H(`<b>משמעות:</b> ${f.meaning}<br><b>משתנים ויחידות:</b> ${f.vars}<br><b>תנאי תקפות:</b> ${f.cond}<br><b>שגיאות נפוצות ומגבלות:</b> ${f.not}<br><b>קשרים:</b> ${f.rel}<br><b>דוגמה קצרה:</b> ${f.ex}`) }),
         h('div', { class: 'noprint' }, f.link ? h('a', { href: f.link }, 'לשיעור') : null, f.sim ? [' · ', h('a', { href: f.sim }, 'להדמיה')] : null));
       return h('div', { class: 'card fcard' }, lines);
     };
@@ -155,6 +155,15 @@
     });
     return out;
   }
+  /* תקציר חיפוש קריא: מסיר פקודות LaTeX ומשאיר טקסט פשוט */
+  function cleanTex(s) {
+    const sym = { cdot: '·', theta: 'θ', Delta: 'Δ', delta: 'δ', omega: 'ω', alpha: 'α', mu: 'μ', pi: 'π', sum: 'Σ', int: '∫', sqrt: '√', to: '→', Rightarrow: '⇒', ne: '≠', approx: '≈', leq: '≤', geq: '≥', pm: '±', vec: '', varphi: 'φ', phi: 'φ', lambda: 'λ', tau: 'τ', rho: 'ρ' };
+    let x = String(s).replace(/@tex /g, '');
+    x = x.replace(/\^\{?\\circ\}?/g, '°').replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³');
+    for (let k = 0; k < 3; k++) x = x.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)');
+    x = x.replace(/\\(left|right|displaystyle|mathrm|mathbf|text|operatorname|boxed|quad|qquad|ldots)(?![A-Za-z]) ?/g, '').replace(/\\([A-Za-z]+)/g, (m, n) => sym[n] !== undefined ? sym[n] : '');
+    return x.replace(/\\[,;! ]/g, ' ').replace(/[$\\{}^_]/g, '').replace(/\s+/g, ' ');
+  }
   function searchView(root, q) {
     const term = decodeURIComponent(q || '').trim().toLowerCase();
     const input = h('input', { class: 'srch', type: 'search', value: term, 'aria-label': 'חיפוש', placeholder: 'חיפוש בתיאוריה, במחברת ובנוסחאות' });
@@ -164,7 +173,7 @@
     if (!term) return;
     const hits = searchIndex().filter(r => r.text.toLowerCase().includes(term) || r.title.toLowerCase().includes(term));
     res.append(h('p', { class: 'note' }, `${hits.length} תוצאות`), ...hits.map(r => {
-      const i = r.text.toLowerCase().indexOf(term), snip = i < 0 ? '' : '…' + r.text.slice(Math.max(0, i - 40), i + 90).replace(/\s+/g, ' ') + '…';
+      const ct = cleanTex(r.text), i = ct.toLowerCase().indexOf(term), snip = i < 0 ? '' : '…' + ct.slice(Math.max(0, i - 40), i + 90).replace(/\s+/g, ' ') + '…';
       return h('div', { class: 'card' }, h('a', { href: r.hash }, r.title), h('p', { class: 'note' }, snip));
     }));
   }
@@ -186,14 +195,14 @@
   const CATS = { concept: 'מושג (למשל מסלול/העתק, שוויון)', law: 'בחירת חוק או פונקציה', sign: 'סימנים וכיוונים', axis: 'בחירת צירים', decomp: 'פירוק לרכיבים', trig: 'טריגונומטריה וזוויות', algebra: 'אלגברה וחישוב', calculus: 'חדו״א', units: 'יחידות', sanity: 'חוסר בדיקת סבירות' };
   const readLog = () => { try { return JSON.parse(localStorage.getItem('physlab.log.v1') || '[]'); } catch (e) { return []; } };
   /* מפתח תרגול → בנק, שם היחידה ומסלול חזרה. תחילית: vec/kin/cal */
-  const BANKS = { vec: ['vectorBank', 'vectors', 'וקטורים'], kin: ['kinBank', 'kinematics', 'קינמטיקה'], cal: ['calBank', 'calculus', 'נגזרות ואינטגרלים'] };
+  const BANKS = { vec: ['vectorBank', 'vectors', 'וקטורים'], kin: ['kinBank', 'kinematics', 'קינמטיקה'], cal: ['calBank', 'calculus', 'נגזרות ואינטגרלים'], pla: ['plaBank', 'planar', 'תנועה במישור'], dyn: ['dynBank', 'dynamics', 'חוקי ניוטון ותנע'] };
   function keyTitle(key) {
-    const m = /^(vec|kin|cal)-([a-z0-9]+)-L(\d)$/.exec(key || '');
+    const m = /^(vec|kin|cal|pla|dyn)-([a-z0-9-]+)-L(\d)$/.exec(key || '');
     if (m) { const [bn, , un] = BANKS[m[1]], b = Lab[bn]; const t = b && b.TOPICS.find(x => x.id === m[2]); if (t) return `${un} · ${t.title} · ${b.LEVELS[+m[3]]}`; }
     return key || 'ללא שם';
   }
   function bankLink(key) {
-    const m = /^(vec|kin|cal)-/.exec(key || ''); if (!m) return '';
+    const m = /^(vec|kin|cal|pla|dyn)-/.exec(key || ''); if (!m) return '';
     const unitId = BANKS[m[1]][1], u = Lab.units.find(x => x.id === unitId); if (!u) return '';
     const idx = u.sections.findIndex(s => /^בנק תרגול/.test(s.title));
     return h('a', { href: `#/${unitId}/${idx >= 0 ? idx : 0}` }, 'לתרגול חוזר');
