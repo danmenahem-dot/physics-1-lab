@@ -316,7 +316,38 @@
     return { perp, straight };
   }
 
+  /* ---------- דינמיקה (יחידה 4): חוקי ניוטון, גלגלות, מעלית, תנע ודחף ---------- */
+  /* פותר מערכת ליניארית A·x = b (אלימינציה גאוסית עם ציר חלקי). מחזיר null אם הסינגולרית. */
+  function solveLinear(A, b) {
+    const n = b.length, M = A.map((r, i) => r.concat([b[i]]));
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-12) return null;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) => r[n] / r[i]);
+  }
+  /* אטווד: m2 יורדת כש־m2 > m1. a חיובית = m2 יורדת. */
+  const atwood = (m1, m2, g = G) => ({ a: (m2 - m1) * g / (m1 + m2), T: 2 * m1 * m2 * g / (m1 + m2) });
+  /* אטווד כמערכת משוואות: m1·a = T − m1 g ; m2·a = m2 g − T (נעלמים a, T) */
+  const atwoodSystem = (m1, m2, g = G) => { const s = solveLinear([[m1, -1], [m2, 1]], [-m1 * g, m2 * g]); return s && { a: s[0], T: s[1] }; };
+  /* עגלה על שולחן חלק מחוברת בחוט דרך גלגלת למשקולת תלויה */
+  const tablePulley = (mTable, mHang, g = G) => ({ a: mHang * g / (mTable + mHang), T: mTable * mHang * g / (mTable + mHang) });
+  /* מעלית: תאוצה a חיובית כלפי מעלה. N = m(g + a) */
+  const elevatorNormal = (m, a, g = G) => m * (g + a);
+  /* דוחפים כוח F את m1 שדוחפת את m2 (משטח חלק): כוח המגע על m2 */
+  const pushBlocks = (F, m1, m2) => ({ a: F / (m1 + m2), contact: F * m2 / (m1 + m2) });
+  /* מושכים בכוח F את הגוף הקדמי mF שמחובר בחוט לגוף האחורי mB: מתיחות החוט */
+  const towBlocks = (F, mF, mB) => ({ a: F / (mF + mB), T: F * mB / (mF + mB) });
+  /* דחף: אינטגרל כוח־זמן (טרפז), F פונקציה של t */
+  const impulseOf = (F, t0, t1, n = 4000) => { const h = (t1 - t0) / n; let s = 0.5 * (F(t0) + F(t1)); for (let i = 1; i < n; i++) s += F(t0 + i * h); return s * h; };
+  const velAfterImpulse = (m, v0, J) => v0 + J / m;
+  /* כוח ממוצע בהתנגשות: F = Δp / Δt */
+  const avgForce = (m, v0, v1, dt) => m * (v1 - v0) / dt;
+
   return {
+    solveLinear, atwood, atwoodSystem, tablePulley, elevatorNormal, pushBlocks, towBlocks, impulseOf, velAfterImpulse, avgForce,
     projPos, projVel, projSpeed, projApexTime, projApexHeight, projTimeAtY, projFlightTime, projRange, projTrajY, projImpactAngle, anglesToHit, speedToHit,
     circOmega, circAngle, circSpeed, circAr, circAt, circAcc, circPos, circPeriod, riverCross,
     riemann, deriv, posJ, velJ, accJ, velZerosJ, quadRoots,

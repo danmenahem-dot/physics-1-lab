@@ -71,14 +71,14 @@
   function inline(src) {
     const t = toTex(src), out = t == null ? null : render(t, false);
     if (out == null || /katex-error/.test(out)) { fails.push(String(src).slice(0, 80)); return old(src); }
-    return `<!--s:${encodeURIComponent(src)}--><span class="mx">${out}</span><!--e-->`;
+    return `<!--s:${encodeURIComponent(src)}--><span class="mx${t.length > 36 ? ' long' : ''}">${out}</span><!--e-->`;
   }
   function display(src, cls) {
     const t = toTex(src), out = t == null ? null : render(t, true);
     if (out == null || /katex-error/.test(out)) { fails.push(String(src).slice(0, 80)); return `<div class="mxd old">${src}</div>`; }
     return `<div class="mxd ${cls || ''}">${out}</div>`;
   }
-  const tex = (t, d) => { const o = render(t, d); if (o == null) { fails.push('TEX:' + t.slice(0, 60)); return old(t); } return d ? `<div class="mxd">${o}</div>` : `<span class="mx">${o}</span>`; };
+  const tex = (t, d) => { const o = render(t, d); if (o == null) { fails.push('TEX:' + t.slice(0, 60)); return old(t); } return d ? `<div class="mxd">${o}</div>` : `<span class="mx${t.length > 36 ? ' long' : ''}">${o}</span>`; };
   const boxed = t => `<div class="mxd boxed">${render('\\boxed{' + t + '}', true) || t}</div>`;
 
   /* רשת ביטחון: סורק טקסט רגיל ומחליף רצפי נוסחה (עם סימן מתמטי) ב־KaTeX. עבריות מפרידה בין רצפים. */
